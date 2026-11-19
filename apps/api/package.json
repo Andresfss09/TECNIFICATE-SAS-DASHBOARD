@@ -1,0 +1,39 @@
+{
+  "name": "@tecnificate/api",
+  "version": "1.0.1",
+  "private": true,
+  "description": "API REST del tablero de gobierno de TI: datos en PostgreSQL y cálculos con el motor.",
+  "type": "module",
+  "main": "dist/servidor.js",
+  "scripts": {
+    "dev": "node --conditions=source --watch --import tsx src/servidor.ts",
+    "start": "node dist/servidor.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --conditions=source --import tsx --test \"test/**/*.test.ts\"",
+    "db:migrar": "node --conditions=source --import tsx src/tareas.ts migrar",
+    "db:sembrar": "node --conditions=source --import tsx src/tareas.ts sembrar",
+    "db:demo": "node --conditions=source --import tsx src/tareas.ts demo"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.11",
+    "@fastify/cookie": "11.1.3",
+    "@fastify/static": "10.1.11",
+    "@fastify/swagger": "9.9.2",
+    "@fastify/swagger-ui": "6.1.2",
+    "@fontsource/instrument-sans": "5.3.0",
+    "@tecnificate/engine": "1.0.1",
+    "exceljs": "4.4.0",
+    "fastify": "5.12.7",
+    "fastify-type-provider-zod": "7.0.0",
+    "fflate": "0.8.3",
+    "pdfkit": "0.20.2",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-socket": "0.2.14",
+    "@types/pdfkit": "0.17.7",
+    "@types/pg": "8.23.1"
+  }
+}

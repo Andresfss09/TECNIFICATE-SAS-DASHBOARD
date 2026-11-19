@@ -1,0 +1,26 @@
+{
+  "name": "@tecnificate/engine",
+  "version": "1.0.1",
+  "description": "Motor de cálculo del tablero: acciones, indicadores, madurez, diagnóstico BSC, presupuesto y alertas.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "test:watch": "node --import tsx --test --watch \"test/**/*.test.ts\"",
+    "coverage": "node --import tsx --test --experimental-test-coverage \"test/**/*.test.ts\""
+  }
+}

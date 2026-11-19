@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/dist
+# Bases locales de PGlite; no packages/engine/src/datos, que es código
+datos
+apps/api/datos
+.git
+.github
+legacy
+docs
+*.log
+.env

@@ -1,0 +1,38 @@
+{
+  "name": "tecnificate-cio",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Tablero de gobierno de TI para el CIO de TECNIFICATE S.A.S. Gobierno y Servicios de TI, Universidad Santiago de Cali, 2026B.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx tools/dev.ts",
+    "dev:api": "npm run dev -w @tecnificate/api",
+    "dev:web": "npm run dev -w @tecnificate/web",
+    "start": "npm run start -w @tecnificate/api",
+    "test": "npm run test --workspaces --if-present",
+    "e2e": "npm run build -w @tecnificate/web && npm run e2e -w @tecnificate/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrar": "npm run db:migrar -w @tecnificate/api",
+    "db:sembrar": "npm run db:sembrar -w @tecnificate/api",
+    "db:demo": "npm run db:demo -w @tecnificate/api",
+    "datos": "tsx tools/generar-datos.ts",
+    "demo": "tsx tools/demo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "uuid": "11.1.1",
+    "fflate": "0.8.3"
+  }
+}

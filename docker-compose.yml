@@ -1,0 +1,43 @@
+# La API con un servidor PostgreSQL, como quedaría en producción.
+#
+#   docker compose up --build
+#
+# Luego abra http://localhost:3000 (el tablero) o http://localhost:3000/docs (la API).
+# Los datos quedan en el volumen datos-pg.
+# Cree un archivo .env para cambiar las contraseñas:
+#   POSTGRES_PASSWORD=...   la de la base de datos
+#   ADMIN_CLAVE=...         la del CIO inicial (si no la pone, se genera una temporal:
+#                           búsquela con  docker compose logs api)
+#   USUARIOS_DEMO=true      un usuario de demostración por rol, para clase
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tablero
+      POSTGRES_USER: tablero
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambie-esta-clave}
+    volumes:
+      - datos-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tablero -d tablero"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://tablero:${POSTGRES_PASSWORD:-cambie-esta-clave}@db:5432/tablero
+      LOG_LEVEL: info
+      ADMIN_CORREO: ${ADMIN_CORREO:-cio@tecnificate.local}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:-}
+      USUARIOS_DEMO: ${USUARIOS_DEMO:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos-pg:

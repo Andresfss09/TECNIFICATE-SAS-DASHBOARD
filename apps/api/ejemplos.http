@@ -1,0 +1,143 @@
+# Peticiones de ejemplo para la sustentación.
+# Con la extensión REST Client de VS Code, haga clic en "Send Request" sobre cada una.
+# Antes: npm run db:demo (crea un usuario por rol). Luego ejecute en orden las dos
+# primeras peticiones con nombre (login y tableros): las demás toman de ellas el token
+# y el id del tablero.
+
+@api = http://127.0.0.1:3000/api/v1
+@token = {{login.response.body.token}}
+@tablero = {{tableros.response.body.$[0].id}}
+
+### Estado del servicio y de la base de datos (no pide sesión)
+GET {{api}}/salud
+
+### Iniciar sesión. Pruebe también gerente@ y analista@tecnificate.demo
+# @name login
+POST {{api}}/auth/sesion
+Content-Type: application/json
+
+{ "correo": "cio@tecnificate.demo", "clave": "Tablero-Demo-2026" }
+
+### Quién soy: rol y permisos
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}
+
+### Lista de tableros
+# @name tableros
+GET {{api}}/tableros
+Authorization: Bearer {{token}}
+
+### El tablero en la línea base: madurez 1,65, diagnóstico 153/400, 7 indicadores críticos
+GET {{api}}/tableros/{{tablero}}/corte?mes=0
+Authorization: Bearer {{token}}
+
+### El mes 12 con el escenario pesimista
+GET {{api}}/tableros/{{tablero}}/corte?mes=12&escenario=pes&ciclo=3
+Authorization: Bearer {{token}}
+
+### Alertas para la dirección
+GET {{api}}/tableros/{{tablero}}/alertas?mes=12&escenario=pes
+Authorization: Bearer {{token}}
+
+### Registrar una medición real: el 72 % de reprocesos en el mes 4
+POST {{api}}/tableros/{{tablero}}/mediciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "indicadorId": "F1", "mes": 4, "valor": 72, "nota": "Registro de horas de marzo" }
+
+### La validación en acción: una acción que termina antes de empezar
+PATCH {{api}}/tableros/{{tablero}}/acciones/I-05
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "inicio": 9 }
+
+### La integridad referencial: no se puede quitar la acción que mide las líneas base
+DELETE {{api}}/tableros/{{tablero}}/acciones/I-04
+Authorization: Bearer {{token}}
+
+### Concurrencia: con una revisión vieja en If-Match responde 412
+PATCH {{api}}/tableros/{{tablero}}/indicadores/C1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+If-Match: "1"
+
+{ "meta": 12 }
+
+### Simular sin guardar: seis meses de retraso y sin la fase 3
+POST {{api}}/tableros/{{tablero}}/simulaciones
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "mes": 12, "retraso": 6, "fases": { "3": false } }
+
+### Cassidy: bajar el peso de la experiencia del cliente reordena los proyectos
+PATCH {{api}}/tableros/{{tablero}}/objetivos/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "peso": 1 }
+
+### Exportar para abrir en el tablero HTML original
+GET {{api}}/tableros/{{tablero}}/exportar?formato=html
+Authorization: Bearer {{token}}
+
+### Historial: quién cambió qué, con el valor de antes y de después
+GET {{api}}/tableros/{{tablero}}/historial?limite=5
+Authorization: Bearer {{token}}
+
+### Informe de gobierno de TI en PDF: mes 12, pesimista, con la fase 4 sin financiar
+# REST Client muestra el PDF; con el navegador o curl se descarga
+GET {{api}}/tableros/{{tablero}}/informe.pdf?mes=12&escenario=pes&ciclo=3&sinFases=4
+Authorization: Bearer {{token}}
+
+### Un ajuste mal escrito no da un informe equivocado: 400
+GET {{api}}/tableros/{{tablero}}/informe.pdf?mes=12&sinProyectos=PY9
+Authorization: Bearer {{token}}
+
+### Plantilla de Excel con las mediciones y avances actuales
+GET {{api}}/tableros/{{tablero}}/plantilla.xlsx
+Authorization: Bearer {{token}}
+
+### Importar desde Excel: un archivo que no es un .xlsx se rechaza (400)
+# Con un .xlsx real, "archivo" es el libro en base64; con "confirmar": false solo
+# muestra la vista previa, con true aplica los cambios
+POST {{api}}/tableros/{{tablero}}/importar-excel
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "archivo": "RXN0byBubyBlcyB1biBFeGNlbA==", "confirmar": false }
+
+### Sin sesión: 401
+GET {{api}}/tableros
+
+### Para ver un 403, inicie sesión arriba como analista@tecnificate.demo y ejecute esta:
+# cambiar los pesos de las perspectivas es una decisión de gobierno (solo el CIO)
+PATCH {{api}}/tableros/{{tablero}}/pesos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "F": 30 }
+
+### Como analista: el avance real sí; las fechas, no (403 con el campo)
+PATCH {{api}}/tableros/{{tablero}}/acciones/I-02
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "avanceReal": 25, "fin": 14 }
+
+### Como CIO: crear un usuario con contraseña temporal
+POST {{api}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "correo": "nuevo.analista@tecnificate.co", "nombre": "Nuevo analista", "rol": "analista" }
+
+### Como CIO: eventos de seguridad (inicios de sesión, bloqueos, usuarios)
+GET {{api}}/historial?tipo=seguridad&limite=10
+Authorization: Bearer {{token}}
+
+### Cerrar sesión: el token deja de servir
+DELETE {{api}}/auth/sesion
+Authorization: Bearer {{token}}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+# Bases de datos locales de PGlite. Con la barra inicial, solo esas carpetas: la de
+# packages/engine/src/datos es código (los datos del caso) y sí va en el repositorio.
+/datos/
+/apps/api/datos/
+*.log
+.DS_Store
+.env

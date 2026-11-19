@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablero de gobierno de TI · TECNIFICATE S.A.S.</title>
+<meta name="description" content="Tablero estratégico para el CIO de TECNIFICATE S.A.S.: Balanced Scorecard de TI, madurez digital, portafolio del PETI y riesgos, con simulación por períodos y escenarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F4F8; --surface:#FFFFFF; --sunk:#E9EDF4; --ink:#14213A; --muted:#55617A; --rule:#D5DBE6;
+  --accent:#1F4FD1; --accent-ink:#FFFFFF; --accent-soft:#E3EAFC;
+  --crit:#B42318; --crit-bg:#FCEBE9; --mod:#8F5503; --mod-bg:#FBF1DE; --ok:#0B7A4B; --ok-bg:#E3F4EB;
+  --proj:#0E6B78; --proj-bg:#E0F2F4; --nd:#6B7689; --nd-bg:#E9EDF4;
+  --pF:#8A6A14; --pC:#2B6B4B; --pP:#8F4322; --pA:#2C4F7C;
+  --f1:#A9BEF3; --f2:#7C9AEA; --f3:#4C72DB; --f4:#2B4BAE;
+  --shadow:0 1px 2px rgba(20,33,58,.06), 0 6px 18px rgba(20,33,58,.05);
+  --display:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C1322; --surface:#141E33; --sunk:#1B2742; --ink:#E7ECF6; --muted:#9BA7BE; --rule:#283551;
+    --accent:#8CA8FF; --accent-ink:#0C1322; --accent-soft:#1D2D57;
+    --crit:#FF8D80; --crit-bg:#3B1C1F; --mod:#F2B65A; --mod-bg:#35280F; --ok:#5FD3A0; --ok-bg:#12302A;
+    --proj:#6CD0DC; --proj-bg:#0F2F35; --nd:#93A0B8; --nd-bg:#1B2742;
+    --pF:#DDB85C; --pC:#6CC79B; --pP:#E79C7A; --pA:#92B6EA;
+    --f1:#2C3F74; --f2:#3A56A3; --f3:#5576D6; --f4:#8CA8FF;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 22px rgba(0,0,0,.25); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C1322; --surface:#141E33; --sunk:#1B2742; --ink:#E7ECF6; --muted:#9BA7BE; --rule:#283551;
+  --accent:#8CA8FF; --accent-ink:#0C1322; --accent-soft:#1D2D57;
+  --crit:#FF8D80; --crit-bg:#3B1C1F; --mod:#F2B65A; --mod-bg:#35280F; --ok:#5FD3A0; --ok-bg:#12302A;
+  --proj:#6CD0DC; --proj-bg:#0F2F35; --nd:#93A0B8; --nd-bg:#1B2742;
+  --pF:#DDB85C; --pC:#6CC79B; --pP:#E79C7A; --pA:#92B6EA;
+  --f1:#2C3F74; --f2:#3A56A3; --f3:#5576D6; --f4:#8CA8FF;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 22px rgba(0,0,0,.25); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.45}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:40; background:var(--surface)}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+h1,h2,h3,h4{font-family:var(--display); letter-spacing:-.012em; margin:0; line-height:1.15}
+.num{font-family:var(--display); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.mut{color:var(--muted)} .sm{font-size:13px} .xs{font-size:12px}
+.wrap{max-width:1320px; margin:0 auto; padding:0 clamp(12px,2.4vw,28px)}
+
+/* ---------- Marca y barra superior ---------- */
+.brandbar{display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; padding-top:14px; padding-bottom:10px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; min-width:0}
+.brand svg{width:30px; height:34px; flex:none}
+.brand b{font-family:var(--display); font-size:17px; font-weight:750; display:block; line-height:1.1}
+.brand small{color:var(--muted); font-size:12.5px; display:block}
+.tools{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.chipc{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rule); background:var(--surface); border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:600; white-space:nowrap}
+.chipc i{width:8px; height:8px; border-radius:50%; display:inline-block}
+.chipc b{font-family:var(--display); font-size:14px}
+button.chipc[aria-pressed="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+.btn{border:1px solid var(--rule); background:var(--surface); border-radius:9px; padding:6px 11px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.ico{padding:6px 8px; min-width:34px; justify-content:center}
+.btn svg{width:15px; height:15px; flex:none}
+.btn[disabled]{opacity:.45; cursor:default}
+
+.stick{position:sticky; top:env(safe-area-inset-top,0px); z-index:30; background:var(--surface); border-block:1px solid var(--rule); box-shadow:var(--shadow)}
+.tabs{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; border-bottom:1px solid var(--rule)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none; padding:10px 13px 8px; font-size:14px; font-weight:600; color:var(--muted); text-decoration:none; border-bottom:3px solid transparent; white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--accent); border-bottom-color:var(--accent)}
+
+/* ---------- Riel de tiempo (el corte) ---------- */
+.rail{display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; padding-top:9px; padding-bottom:9px}
+.rail-now{display:flex; align-items:baseline; gap:8px; min-width:0}
+.rail-now .num{font-size:25px; font-weight:750; line-height:1}
+.rail-now span{font-size:13px; color:var(--muted); white-space:nowrap}
+.rail-ctl{display:flex; gap:4px}
+.rail-track{position:relative; flex:1 1 300px; min-width:220px; height:40px}
+.rail-ph{position:absolute; left:9px; right:9px; top:6px; height:16px; border-radius:8px; overflow:hidden; display:flex; background:var(--sunk)}
+.rail-ph span{font-size:10.5px; font-weight:600; line-height:16px; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:clip; color:#fff}
+.rail-ph span:nth-child(1){background:var(--f1); color:var(--ink)} .rail-ph span:nth-child(2){background:var(--f2); color:var(--ink)} .rail-ph span:nth-child(3){background:var(--f3)} .rail-ph span:nth-child(4){background:var(--f4)}
+:root[data-theme="dark"] .rail-ph span{color:#E7ECF6} :root[data-theme="dark"] .rail-ph span:nth-child(4){color:#0C1322}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rail-ph span{color:#E7ECF6} :root:not([data-theme="light"]) .rail-ph span:nth-child(4){color:#0C1322} }
+.rail-done{position:absolute; left:9px; top:6px; height:16px; border-radius:8px 0 0 8px; background:rgba(255,255,255,.0); border-right:0; pointer-events:none}
+.rail-veil{position:absolute; top:6px; right:9px; height:16px; background:var(--surface); opacity:.5; pointer-events:none; border-radius:0 8px 8px 0}
+.rail-ticks{position:absolute; left:9px; right:9px; top:24px; height:14px; pointer-events:none}
+.rail-ticks i{position:absolute; top:0; width:1px; height:5px; background:var(--muted); opacity:.6}
+.rail-ticks em{position:absolute; top:4px; transform:translateX(-50%); font-style:normal; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums}
+.rail-ticks .hoy{position:absolute; top:-20px; width:2px; height:22px; background:var(--ink); border-radius:1px; transform:translateX(-1px)}
+.rail-track input[type=range]{position:absolute; inset:0 0 auto 0; width:100%; height:28px; margin:0; background:transparent; -webkit-appearance:none; appearance:none; cursor:pointer}
+.rail-track input[type=range]::-webkit-slider-runnable-track{background:transparent; height:28px}
+.rail-track input[type=range]::-moz-range-track{background:transparent; height:28px}
+.rail-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:18px; height:28px; border-radius:6px; background:var(--surface); border:2.5px solid var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rail-track input[type=range]::-moz-range-thumb{width:14px; height:23px; border-radius:6px; background:var(--surface); border:2.5px solid var(--ink)}
+.seg{display:inline-flex; border:1px solid var(--rule); border-radius:9px; overflow:hidden; background:var(--surface)}
+.seg button{border:0; background:none; padding:6px 10px; font-size:12.5px; font-weight:600; color:var(--muted); border-right:1px solid var(--rule); white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--surface)}
+.seg.wrapy{flex-wrap:wrap}
+.rail-opt{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.rail-opt label{font-size:12px; color:var(--muted)}
+
+/* ---------- Panel del simulador ---------- */
+.simp{background:var(--surface); border-bottom:1px solid var(--rule)}
+.simp-in{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 22px; padding-top:14px; padding-bottom:16px}
+.sl label{display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:600}
+.sl label b{font-family:var(--display); color:var(--accent); font-variant-numeric:tabular-nums}
+.sl input[type=range]{width:100%; accent-color:var(--accent); margin:6px 0 2px}
+.sl small{display:block; font-size:12px; color:var(--muted); line-height:1.35}
+.simp-pre{align-self:end}
+@media (min-width:1101px){ .simp-row.simp-pre{grid-column:span 3} }
+.simp-row{grid-column:1/-1; display:flex; gap:10px 18px; flex-wrap:wrap; align-items:center; font-size:13px}
+.tog{white-space:nowrap; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--rule); border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:600; background:var(--surface); color:var(--muted)}
+.tog[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.tog[aria-pressed="false"]{text-decoration:line-through}
+.delta{display:inline-flex; gap:5px; align-items:baseline; padding:3px 9px; border-radius:8px; background:var(--sunk); font-size:12.5px}
+.delta b{font-family:var(--display); font-variant-numeric:tabular-nums}
+.up{color:var(--ok)} .down{color:var(--crit)}
+
+/* ---------- Contenido ---------- */
+main{padding-top:18px; padding-bottom:48px}
+.vh{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 20px; margin-bottom:14px}
+.vh h1{font-size:clamp(22px,2.6vw,29px); font-weight:750}
+.vh p{margin:4px 0 0; color:var(--muted); font-size:14px; max-width:78ch}
+.grid{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:15px 16px; min-width:0}
+.card>h3{font-size:16px; font-weight:650}
+.card>.hint{font-size:12.5px; color:var(--muted); margin:3px 0 12px}
+.card-h{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:flex-start; justify-content:space-between; margin-bottom:10px}
+.card-h h3{font-size:16px; font-weight:650}
+.card-h .hint{font-size:12.5px; color:var(--muted); margin:3px 0 0}
+.c3{grid-column:span 3} .c4{grid-column:span 4} .c5{grid-column:span 5} .c6{grid-column:span 6} .c7{grid-column:span 7} .c8{grid-column:span 8} .c9{grid-column:span 9} .c12{grid-column:span 12}
+.lede{font-family:var(--display); font-size:clamp(17px,1.9vw,21px); font-weight:500; line-height:1.38; letter-spacing:-.01em; margin:0; max-width:74ch}
+.lede b{font-weight:750}
+.tiles{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px}
+.tile{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:12px 13px; min-width:0; text-align:left; display:flex; flex-direction:column; gap:3px}
+button.tile:hover{border-color:var(--muted)}
+.tile .lbl{font-size:12.5px; color:var(--muted); font-weight:600}
+.tile .val{font-family:var(--display); font-weight:750; font-size:27px; line-height:1.05; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.tile .val small{font-size:14px; font-weight:600; color:var(--muted); letter-spacing:0}
+.tile .ft{font-size:12px; color:var(--muted)}
+.tile .ft b{font-variant-numeric:tabular-nums}
+.pill{display:inline-block; font-size:12px; font-weight:650; padding:2px 8px; border-radius:20px; white-space:nowrap}
+.s-crit{background:var(--crit-bg); color:var(--crit)} .s-mod{background:var(--mod-bg); color:var(--mod)} .s-ok{background:var(--ok-bg); color:var(--ok)} .s-nd,.s-sm{background:var(--nd-bg); color:var(--nd)} .s-proj{background:var(--proj-bg); color:var(--proj)} .s-acc{background:var(--accent-soft); color:var(--accent)}
+.tag{display:inline-block; font-size:11px; font-weight:650; padding:1px 6px; border-radius:5px; border:1px dashed currentColor; color:var(--proj); white-space:nowrap; vertical-align:1px}
+.alerts{display:grid; gap:8px}
+.al{display:grid; grid-template-columns:4px minmax(0,1fr) auto; gap:0 11px; align-items:center; background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:9px 11px 9px 0; overflow:hidden; text-align:left; width:100%}
+.al::before{content:""; align-self:stretch; background:var(--al,var(--nd)); margin:-9px 0}
+.al b{display:block; font-size:14px; font-weight:650}
+.al span{display:block; font-size:12.5px; color:var(--muted)}
+.al em{font-style:normal; font-size:12px; font-weight:650; color:var(--accent); white-space:nowrap}
+.al.crit{--al:var(--crit)} .al.mod{--al:var(--mod)} .al.ok{--al:var(--ok)} .al.info{--al:var(--accent)}
+.stack{display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--sunk)}
+.stack i{display:block; height:100%}
+.bar{display:block; position:relative; height:10px; background:var(--sunk); border-radius:5px}
+.bar>i{position:absolute; inset:0 auto 0 0; border-radius:5px; background:var(--accent); max-width:100%}
+.bar>u{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); border-radius:1px}
+.rows{display:grid; gap:9px}
+.row3{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,2fr) auto; gap:10px; align-items:center; font-size:13.5px}
+.row3>span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row3>b{font-variant-numeric:tabular-nums; text-align:right; min-width:44px}
+.row3.stk{grid-template-columns:minmax(0,1fr) auto; gap:3px 10px}
+.row3.stk>span:first-child{grid-column:1/-1; white-space:normal}
+.col{display:grid; gap:14px; align-content:start; min-width:0}
+.legend{display:flex; flex-wrap:wrap; gap:5px 14px; font-size:12.5px; color:var(--muted); margin-top:8px}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+.legend i.ln{height:0; width:16px; border-top:2px solid; border-radius:0; vertical-align:3px; background:none!important}
+.legend i.ds{border-top-style:dashed}
+svg.ch{width:100%; height:auto; display:block; overflow:visible}
+svg.ch text{font-family:var(--body); fill:var(--ink)}
+svg.ch .m{fill:var(--muted)}
+.scroll-x{overflow-x:auto; -webkit-overflow-scrolling:touch}
+.list{display:grid; gap:0; margin:0; padding:0; list-style:none}
+.list li{padding:7px 0; border-bottom:1px solid var(--rule); font-size:13.5px; display:flex; gap:8px; align-items:baseline; justify-content:space-between}
+.list li:last-child{border-bottom:0}
+.empty{color:var(--muted); font-size:13.5px; padding:10px 0}
+
+/* ---------- Filtros y tabla del scorecard ---------- */
+.filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+.filters input[type=search],.filters select,.inp{border:1px solid var(--rule); background:var(--surface); border-radius:9px; padding:7px 10px; font-size:13.5px; min-width:0}
+.filters input[type=search]{flex:1 1 220px}
+table.t{width:100%; border-collapse:collapse; font-size:13.5px}
+table.t th{text-align:left; font-size:12px; font-weight:650; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--rule); white-space:nowrap; position:sticky; top:0; background:var(--surface)}
+table.t td{padding:8px; border-bottom:1px solid var(--rule); vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n,table.t th.n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+table.t tr.sel td{background:var(--accent-soft)}
+table.t tr[data-a]{cursor:pointer}
+table.t tr[data-a]:hover td{background:var(--sunk)}
+table.t tr.sel:hover td{background:var(--accent-soft)}
+.kid{font-family:var(--display); font-weight:750; font-size:13px; display:inline-block; min-width:26px; margin-right:6px}
+.kobj{font-weight:600; display:block}
+.kind{font-size:12px; color:var(--muted); display:block}
+.pdot{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px}
+.ficha{display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px 12px; font-size:13px; margin:0}
+.ficha dt{color:var(--muted)} .ficha dd{margin:0}
+.kpih{display:flex; flex-wrap:wrap; gap:10px 22px; margin:6px 0 10px}
+.kpih div{min-width:86px}
+.kpih small{display:block; font-size:12px; color:var(--muted)}
+.kpih b{font-family:var(--display); font-size:21px; font-weight:750; font-variant-numeric:tabular-nums}
+.ctl{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px}
+.ctl label{font-size:12px; color:var(--muted)}
+
+/* ---------- Madurez, mapa de calor, matriz ---------- */
+.heat{display:grid; grid-template-columns:minmax(96px,1.5fr) repeat(10,minmax(24px,1fr)) minmax(44px,.7fr); gap:3px; align-items:center; font-size:12.5px; min-width:520px}
+.heat .hl{font-weight:600; padding-right:6px; line-height:1.2}
+.heat button{border:0; border-radius:6px; aspect-ratio:1.25; font-weight:700; font-size:12.5px; color:#fff; min-height:26px; padding:0}
+.heat button.sel{outline:2.5px solid var(--ink); outline-offset:1px}
+.heat .ht{font-family:var(--display); font-weight:750; text-align:right; font-variant-numeric:tabular-nums}
+.heat .hn{text-align:center; font-size:11px; color:var(--muted)}
+.step{display:inline-flex; align-items:center; border:1px solid var(--rule); border-radius:8px; overflow:hidden; background:var(--surface)}
+.step button{border:0; background:none; width:28px; height:28px; font-size:16px; font-weight:700; line-height:1}
+.step button:hover{background:var(--sunk)}
+.step b{min-width:30px; text-align:center; font-family:var(--display); font-variant-numeric:tabular-nums; font-size:14px}
+.ruler{position:relative; height:34px; margin:22px 4px 6px}
+.ruler .rl{position:absolute; left:0; right:0; top:14px; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--crit) 0 20%,var(--mod) 20% 40%,var(--proj) 40% 60%,var(--ok) 60% 100%); opacity:.35}
+.ruler .mk{position:absolute; top:6px; width:3px; height:22px; border-radius:2px; background:var(--ink); transform:translateX(-1.5px)}
+.ruler .mk span{position:absolute; bottom:24px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:650; white-space:nowrap}
+.ruler .mk.g{background:var(--muted)} .ruler .mk.g span{color:var(--muted); bottom:auto; top:24px}
+.ruler .tk{position:absolute; top:22px; font-size:10.5px; color:var(--muted); transform:translateX(-50%)}
+.mtx{display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); gap:4px; font-size:12px}
+.mtx .cell{min-height:58px; border-radius:8px; padding:5px; display:flex; flex-wrap:wrap; gap:4px; align-content:flex-start}
+.mtx .ax{color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:11.5px; text-align:center}
+.mtx .rk{width:24px; height:24px; border-radius:50%; background:var(--surface); color:var(--ink); font-weight:750; font-size:12px; display:grid; place-items:center; border:1.5px solid var(--ink)}
+.prin{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.prin>div{border:1px solid var(--rule); border-radius:10px; padding:10px 11px}
+.prin b.num{font-size:22px; font-weight:750; display:block; margin:2px 0 6px}
+.vc{display:grid; gap:6px}
+.vc .ap{display:grid; gap:6px}
+.vc .pr{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px}
+.vc .lk{border-radius:9px; padding:8px 10px; font-size:12.5px; border:1px solid transparent}
+.vc .lk b{display:block; font-size:13px}
+.lk.crit{background:var(--crit-bg); color:var(--crit)} .lk.reg{background:var(--mod-bg); color:var(--mod)} .lk.ok{background:var(--ok-bg); color:var(--ok)}
+.lk .tag{margin-left:6px}
+
+/* ---------- Datos ---------- */
+table.ed{width:100%; border-collapse:collapse; font-size:13px}
+table.ed th{text-align:left; font-size:12px; font-weight:650; color:var(--muted); padding:6px 6px; border-bottom:1px solid var(--rule); white-space:nowrap}
+table.ed td{padding:4px 6px; border-bottom:1px solid var(--rule); vertical-align:middle}
+table.ed input,table.ed select{border:1px solid var(--rule); background:var(--paper); border-radius:7px; padding:5px 7px; font-size:13px; width:100%; min-width:58px}
+table.ed input[type=number]{text-align:right; font-variant-numeric:tabular-nums; max-width:104px; min-width:78px}
+table.ed input:focus,table.ed select:focus{border-color:var(--accent); outline:none; box-shadow:0 0 0 2px var(--accent-soft)}
+table.ed td.w{min-width:210px}
+textarea.io{width:100%; min-height:180px; border:1px solid var(--rule); border-radius:10px; background:var(--paper); padding:10px; font-family:ui-monospace,Consolas,monospace; font-size:12px}
+.note{background:var(--proj-bg); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:13px; border-left:3px solid var(--proj)}
+.kv{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px 20px}
+.kv label{display:block; font-size:13px; font-weight:600}
+.kv small{display:block; color:var(--muted); font-size:12px; font-weight:400; margin:2px 0 5px}
+
+.tip{position:fixed; z-index:60; pointer-events:none; background:var(--ink); color:var(--paper); font-size:12.5px; line-height:1.35; padding:6px 9px; border-radius:7px; max-width:280px; box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:70; background:var(--ink); color:var(--paper); padding:9px 14px; border-radius:10px; font-size:13.5px; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,.3); max-width:90vw}
+.modal{position:fixed; inset:0; z-index:65; background:rgba(8,14,28,.55); display:grid; place-items:center; padding:16px}
+.modal>div{background:var(--surface); border-radius:14px; padding:18px; width:min(680px,100%); max-height:86vh; overflow:auto; border:1px solid var(--rule)}
+[hidden]{display:none!important}
+.foot{color:var(--muted); font-size:12.5px; margin-top:22px; display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between}
+
+@media (max-width:1100px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} .c3{grid-column:span 6} .c4,.c5{grid-column:span 6} .c7,.c8,.c9{grid-column:span 12} .simp-in{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c3,.c4,.c5,.c6{grid-column:span 12}
+  .rail{gap:6px 8px; padding-top:6px; padding-bottom:4px} .rail-now{flex-direction:column; align-items:flex-start; gap:1px; margin-right:auto} .rail-now .num{font-size:20px} .rail-now span{font-size:11px}
+  #prevB,#nextB{display:none} #simB span{display:none} #cicloSeg button{padding:6px 8px}
+  .rail-track{flex-basis:100%; order:5}
+  .rail-ph span{font-size:0; padding:0}
+  .prin{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vc .pr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tools .hide-s{display:none}
+  .card{padding:13px 12px}
+  .simp-in{grid-template-columns:minmax(0,1fr)}
+  .al{grid-template-columns:4px minmax(0,1fr)} .al em{display:none}
+  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 170px)}
+}
+@media (prefers-reduced-motion:no-preference){ .bar>i,.stack i{transition:width .25s ease} }
+@media print{
+  .stick{position:static; box-shadow:none} .tabs,.rail-ctl,.rail-opt,.tools .btn,.simp,.filters,.noprint{display:none!important}
+  body{background:#fff} .tile,.al,table.t tr,svg.ch,.prin>div,.krow{break-inside:avoid} .card{box-shadow:none} .scroll-x{overflow:visible}
+  main{padding-top:8px}
+}
+.show-s{display:none}
+@media (max-width:760px){ .hide-s,.hs{display:none!important} .show-s{display:inline} }
+@media print{ .hs{display:table-cell!important} }
+
+.krow{display:grid; gap:7px; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--rule); padding:11px 6px; border-radius:0}
+.krow:last-child{border-bottom:0}
+.krow.sel{background:var(--accent-soft); border-radius:9px; border-bottom-color:transparent}
+.kr1{display:flex; gap:8px; align-items:flex-start; justify-content:space-between}
+.kr1 .kobj{font-size:14px}
+.kr2{display:grid; grid-template-columns:auto auto minmax(50px,1fr); gap:10px; align-items:center; font-size:13px}
+.kr2 b{font-family:var(--display); font-size:17px; font-variant-numeric:tabular-nums}
+#simB[data-mod="1"]{border-color:var(--accent); color:var(--accent)}
+
+</style>
+</head>
+<body>
+<div class="wrap brandbar">
+  <a class="brand" href="#resumen" aria-label="TECNIFICATE S.A.S., ir al resumen"><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 29 9v16L15 33 1 25V9z" style="fill:var(--ink)"/><path d="M9 12h12v3.4h-4.2V24h-3.6v-8.6H9z" style="fill:var(--surface)"/></svg><span><b>TECNIFICATE S.A.S.</b><small>Tablero de gobierno de TI para el CIO</small></span></a>
+  <div class="tools"><span id="chips" style="display:contents"></span><button class="btn ico" id="themeB" data-a="theme" aria-label="Cambiar entre tema claro y oscuro"></button><button class="btn" id="pdfB" data-a="pdf" aria-label="Exportar la vista a PDF"></button></div>
+</div>
+<div class="stick">
+  <nav class="tabs wrap" id="tabs" aria-label="Secciones del tablero"></nav>
+  <div class="rail wrap">
+    <div class="rail-now" id="now"></div>
+    <div class="rail-ctl"><button class="btn ico" id="prevB" data-a="prev" aria-label="Período anterior"></button><button class="btn ico pri" id="playB" data-a="play"></button><button class="btn ico" id="nextB" data-a="next" aria-label="Período siguiente"></button></div>
+    <div class="rail-track"><div class="rail-ph" id="phases"></div><div class="rail-veil" id="veil"></div><div class="rail-ticks" id="ticks"></div><input type="range" id="tSl" min="0" max="36" step="1" value="0" data-i="t" aria-label="Mes de corte del plan"></div>
+    <div class="rail-opt"><span class="seg" id="cicloSeg" role="group" aria-label="Ciclo de seguimiento"><button data-a="ciclo" data-c="1" title="Ciclo mensual"><span class="hide-s">Mensual</span><span class="show-s">1 m</span></button><button data-a="ciclo" data-c="3" title="Ciclo trimestral"><span class="hide-s">Trimestral</span><span class="show-s">3 m</span></button><button data-a="ciclo" data-c="4" title="Ciclo cuatrimestral, como el cronograma del PETI"><span class="hide-s">Cuatrimestral</span><span class="show-s">4 m</span></button><button data-a="ciclo" data-c="6" title="Ciclo semestral, como el diagnóstico BSC"><span class="hide-s">Semestral</span><span class="show-s">6 m</span></button></span><button class="btn" id="simB" data-a="simToggle" aria-controls="simp"></button></div>
+  </div>
+</div>
+<div class="simp" id="simp" hidden><div class="wrap simp-in">
+  <div class="sl"><label><span>Ritmo de ejecución</span><b id="sv-ritmo"></b></label><input type="range" id="ss-ritmo" min="40" max="150" step="5" data-i="sc" data-k="ritmo" aria-label="Ritmo de ejecución"><small>Qué tan rápido avanza el equipo frente al plan.</small></div>
+  <div class="sl"><label><span>Retraso de inicio</span><b id="sv-retraso"></b></label><input type="range" id="ss-retraso" min="0" max="12" step="1" data-i="sc" data-k="retraso" aria-label="Retraso de inicio"><small>Meses que se corre el arranque de cada acción.</small></div>
+  <div class="sl"><label><span>Efectividad</span><b id="sv-efect"></b></label><input type="range" id="ss-efect" min="50" max="120" step="5" data-i="sc" data-k="efect" aria-label="Efectividad"><small>Cuánto del efecto esperado llega a los indicadores.</small></div>
+  <div class="sl"><label><span>Sobrecosto</span><b id="sv-sobre"></b></label><input type="range" id="ss-sobre" min="0" max="50" step="5" data-i="sc" data-k="sobre" aria-label="Sobrecosto"><small>Gasto adicional sobre el presupuesto del PETI.</small></div>
+  <div class="sl"><label><span>Exigencia de las metas</span><b id="sv-amb"></b></label><input type="range" id="ss-amb" min="50" max="150" step="5" data-i="amb" aria-label="Exigencia de las metas"><small>Sube o baja todas las metas del scorecard a la vez.</small></div>
+  <div class="simp-row simp-pre"><span class="seg" id="presets" role="group" aria-label="Escenarios"><button data-a="preset" data-id="pes">Pesimista</button><button data-a="preset" data-id="plan">Plan</button><button data-a="preset" data-id="opt">Optimista</button></span></div>
+  <div class="simp-row"><span class="mut">Qué se financia:</span><span id="fasesT" style="display:contents"></span></div>
+  <div class="simp-row" id="simDelta"></div>
+</div></div>
+<main class="wrap" id="view"></main>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+"use strict";
+const CASE={"v":2,"meta":{"inicio":"2026-11","hoy":null,"horizonte":36},"params":{"umbOk":90,"umbMod":60,"lambda":30,"objItem":8,"simBases":true,"lente":"ritmo","amb":100,"gate":"I-04"},"pesos":{"F":25,"C":25,"P":25,"A":25},"kpis":[{"id":"F1","p":"F","obj":"Reducir pérdidas por reprocesos y tareas manuales","ind":"% del tiempo operativo en tareas repetitivas","f":"Horas en reprocesos y tareas manuales ÷ horas operativas × 100","fr":"Mensual","src":"Registro de horas por tarea (ERP)","resp":"Gerencia","base":80,"meta":40,"h":12,"u":" %","dec":0,"ini":"Proyecto 2 (ERP) · DO6 · DA6","causa":"C1, C3","drv":[["I-11",70],["I-06",30]]},{"id":"F2","p":"F","obj":"Asegurar el retorno del portafolio de TI","ind":"Relación beneficio/costo del PETI","f":"Beneficios cuantificados ÷ costos ejecutados","fr":"Semestral","src":"Contabilidad y seguimiento del PETI","resp":"Gerencia","base":1.29,"meta":1.29,"h":36,"u":"","dec":2,"ini":"Seguimiento costo-beneficio del PETI","causa":"C1","drv":[],"note":"1,29 es el valor estimado del PETI; la meta es sostenerlo con datos reales.","calc":"bc"},{"id":"F3","p":"F","obj":"Crecer en ingresos internacionales (SaaS)","ind":"% de ingresos fuera de Colombia","f":"Ingresos del exterior ÷ ingresos totales × 100","fr":"Trimestral","src":"Facturación","resp":"Comercial","base":null,"meta":15,"h":24,"u":" %","dec":1,"ini":"FO1 · FO2 (fase 4)","causa":"C2","drv":[["I-13",100]],"metaTxt":"+15 % en 24 meses","sim":{"base":0,"rel":true},"relTxt":"frente a la línea base"},{"id":"C1","p":"C","obj":"Retener clientes","ind":"Tasa anual de deserción","f":"Clientes que cancelan en el año ÷ clientes al inicio del año × 100","fr":"Trimestral (acumulado)","src":"Facturación y CRM","resp":"Comercial y soporte","base":20,"meta":10,"h":12,"u":" %","dec":1,"ini":"Proyecto 1 (comunicación y soporte) · FA1","causa":"C1","drv":[["I-03",50],["I-01",50]]},{"id":"C2","p":"C","obj":"Convertir usuarios gratuitos en Premium","ind":"% de conversión Free → Premium","f":"Usuarios que pasan a Premium ÷ usuarios Free activos × 100","fr":"Mensual","src":"Portal tecnificate.net y CRM","resp":"Comercial","base":null,"meta":null,"h":12,"u":" %","dec":1,"ini":"Proyecto 3 (CRM) · FO4","causa":"C1","drv":[["I-10",100]],"metaTxt":"Por fijar","sim":{"base":3}},{"id":"C3","p":"C","obj":"Fortalecer alianzas institucionales y con partners","ind":"Partners con metas compartidas firmadas","f":"Partners con acuerdo de metas (de los 5 activos)","fr":"Semestral","src":"Acuerdos del programa de partners","resp":"Gerencia","base":0,"meta":5,"h":12,"u":" de 5","dec":0,"ini":"FO6 · programa de partners","causa":"C2","drv":[]},{"id":"P1","p":"P","obj":"Estabilizar las entregas de software","ind":"Errores en producción por versión","f":"Bugs reportados en los 30 días siguientes ÷ versiones publicadas","fr":"Por versión","src":"Mesa de ayuda y repositorio de código","resp":"Desarrollo","base":null,"meta":-60,"h":12,"u":" %","dec":0,"ini":"DA1 · DO1 · DA7 (fase 1)","causa":"C2","drv":[["I-01",60],["I-02",40]],"metaTxt":"−60 %","sim":{"base":0,"rel":true},"relTxt":"frente a la línea base"},{"id":"P2","p":"P","obj":"Atender a tiempo al cliente","ind":"% de tickets resueltos dentro del SLA","f":"Tickets en SLA ÷ tickets cerrados × 100","fr":"Mensual","src":"Mesa de ayuda (tickets)","resp":"Soporte","base":null,"meta":90,"h":12,"u":" %","dec":0,"ini":"Mesa de ayuda ITIL · FA4","causa":"C2","drv":[["I-03",100]],"metaTxt":"≥ 90 %","sim":{"base":55}},{"id":"P3","p":"P","obj":"Medir: calendario y tablero de KPI","ind":"% de objetivos con KPI, meta y responsable","f":"Objetivos con ficha completa ÷ 14 × 100","fr":"Mensual","src":"Tablero BSC","resp":"Gerencia (dueño del BSC)","base":0,"meta":100,"h":12,"u":" %","dec":0,"ini":"Calendario de medición · MEA01","causa":"C1","drv":[["I-04",100]]},{"id":"P4","p":"P","obj":"Desplegar gobierno y arquitectura","ind":"% de procesos clave caracterizados (SIPOC)","f":"Procesos caracterizados ÷ procesos clave × 100","fr":"Trimestral","src":"Mapa de procesos y BPM","resp":"Gerencia y desarrollo","base":0,"meta":100,"h":12,"u":" %","dec":0,"ini":"DA2 · DO2 · DO3 · EDM01 · APO03","causa":"C2","drv":[["I-06",60],["I-07",40]]},{"id":"P5","p":"P","obj":"Integrar áreas en el ERP y reportes","ind":"Áreas con reportes generados desde el ERP","f":"N.º de áreas con reportes del ERP (de 4)","fr":"Trimestral","src":"ERP","resp":"Desarrollo","base":0,"meta":4,"h":12,"u":" de 4","dec":0,"ini":"Proyecto 2 (ERP) · APO14 · BAI03","causa":"C3","drv":[["I-11",100]]},{"id":"A1","p":"A","obj":"Retener el conocimiento técnico","ind":"Sobrecosto por fuga de conocimiento","f":"Sobrecosto atribuible a pérdida de conocimiento ÷ costo presupuestado × 100","fr":"Semestral","src":"Costeo de proyectos","resp":"Gerencia","base":25,"meta":10,"h":12,"u":" %","dec":1,"ini":"DO4 · DA4 · DO8 · BAI08","causa":"C4","drv":[["I-05",50],["I-09",50]]},{"id":"A2","p":"A","obj":"Desarrollar talento con planes de carrera","ind":"Horas de capacitación por persona al año","f":"Horas de capacitación ÷ número de personas","fr":"Trimestral","src":"Registro de capacitación","resp":"Gerencia","base":null,"meta":40,"h":12,"u":" h","dec":0,"ini":"DO1 · planes de carrera · APO07","causa":"C4","drv":[["I-09",100]],"metaTxt":"40 h","sim":{"base":12}},{"id":"A3","p":"A","obj":"Adoptar open source y tecnologías de bajo costo","ind":"% de componentes open source o de bajo costo","f":"Componentes libres o de bajo costo ÷ componentes del stack × 100","fr":"Semestral","src":"Inventario tecnológico","resp":"Desarrollo","base":null,"meta":60,"h":18,"u":" %","dec":0,"ini":"FO3 · DO3 · DO4","causa":"C4","drv":[["I-06",40],["I-10",40],["I-05",20]],"metaTxt":"≥ 60 % en 18 meses","sim":{"base":40}}],"med":[],"acc":[{"id":"I-01","n":"Proceso formal de pruebas, validación y despliegue controlado","fase":1,"crit":"C05","resp":"Desarrollo","lider":"Santiago Balanta","s":1,"e":3,"ind":"Errores en producción por versión","real":null},{"id":"I-02","n":"Política de control de cambios y ventanas de despliegue","fase":1,"crit":"C04","resp":"Desarrollo","lider":"Martín Murillo","s":1,"e":2,"ind":"Cambios sin control formal","real":null},{"id":"I-03","n":"Mesa de servicio con gestión de incidentes y SLA (ITIL)","fase":1,"crit":"C03","resp":"Soporte","lider":"Martín Murillo","s":1,"e":3,"ind":"Tiempo de respuesta a incidentes","real":null},{"id":"I-04","n":"Definir KPI del BSC y medir la línea base en tres meses","fase":1,"crit":"C17","resp":"Gerencia","lider":"Andrés Sarria","s":1,"e":3,"ind":"Puntaje del diagnóstico BSC","real":null},{"id":"I-05","n":"Repositorio central de documentación y conocimiento","fase":2,"crit":"C08","resp":"Desarrollo","lider":"Esteban Soscue","s":4,"e":6,"ind":"Documentos técnicos centralizados","real":null},{"id":"I-06","n":"Modelar procesos clave con BPM de código abierto","fase":2,"crit":"C07","resp":"Gerencia y desarrollo","lider":"Brayan Noguera","s":4,"e":8,"ind":"Procesos modelados y supervisados","real":null},{"id":"I-07","n":"Formalizar arquitectura empresarial y aprobar el PETI","fase":2,"crit":"C02","resp":"Gerencia","lider":"Diego Vélez","s":2,"e":6,"ind":"PETI aprobado por la dirección","real":null},{"id":"I-08","n":"Plan de seguridad, respaldo y control de datos de clientes","fase":2,"crit":"C13","resp":"Soporte","lider":"Martín Murillo","s":4,"e":8,"ind":"Incidentes de seguridad y respaldos","real":null},{"id":"I-09","n":"Plan de retención de talento y documentación cruzada","fase":2,"crit":"C16","resp":"Gerencia","lider":"Diego Vélez","s":4,"e":9,"ind":"Sobrecosto por fuga de conocimiento","real":null},{"id":"I-10","n":"Implementar CRM de bajo costo o libre","fase":3,"crit":"C11","resp":"Comercial","lider":"Diego Vélez","s":7,"e":12,"ind":"Conversión de Free a Premium","real":null},{"id":"I-11","n":"Integrar áreas en el ERP propio (reportes y tickets)","fase":3,"crit":"C09","resp":"Desarrollo","lider":"Santiago Balanta","s":9,"e":18,"ind":"Tareas manuales eliminadas","real":null},{"id":"I-12","n":"Plan de continuidad del negocio y gestión de riesgos","fase":3,"crit":"C14","resp":"Gerencia","lider":"Andrés Sarria","s":10,"e":14,"ind":"Riesgos con plan de respuesta","real":null},{"id":"I-13","n":"Expandir catálogo SaaS y modelo freeware a más pymes","fase":4,"crit":"C10","resp":"Comercial","lider":"Diego Vélez","s":19,"e":36,"ind":"Usuarios activos de la plataforma","real":null}],"proy":[{"id":"PY1","n":"Comunicación y soporte técnico","sh":"Comunicación","c":800,"b":1374.28,"s":1,"e":8,"d":"Chat interno y externo, agentes conversacionales y base de conocimiento.","imp":[8,4,10,8,2]},{"id":"PY2","n":"Mejoramiento de la plataforma ERP","sh":"ERP","c":1500,"b":1513.94,"s":5,"e":24,"d":"Corregir errores y agregar módulos de proyectos, proveedores, RR. HH., conocimiento, tickets y reportes.","imp":[8,2,4,10,4]},{"id":"PY3","n":"Implementación de CRM","sh":"CRM","c":1000,"b":1379.47,"s":21,"e":36,"d":"Administrar la cartera de clientes, integrado con el ERP.","imp":[2,6,2,6,2]}],"objs":[{"n":"Calidad y seguridad en producción, despliegue y soporte","sh":"Calidad","w":8},{"n":"Reconocimiento nacional e internacional","sh":"Reconocimiento","w":7},{"n":"Experiencia del cliente con sistemas fáciles de usar","sh":"Experiencia","w":10},{"n":"Alianzas estratégicas de largo plazo","sh":"Alianzas","w":6},{"n":"Innovación con metodologías eficientes","sh":"Innovación","w":9}],"crit":[{"id":"C01","dim":"Estrategia de TI","n":"Visión y objetivos de TI alineados con la empresa","a":2,"m":4,"r":2,"iso":"EST","drv":["I-07"],"sup":true,"ev":"La visión de TI tenía horizonte 2025, ya vencido. El PETI no tiene aprobación formal."},{"id":"C02","dim":"Estrategia de TI","n":"Arquitectura empresarial y planeación estratégica","a":1,"m":4,"r":2,"iso":"EST","drv":["I-07"],"sup":false,"ev":"No hay marco formal de arquitectura empresarial ni planeación estratégica de TI (D2)."},{"id":"C03","dim":"Gobierno y servicios de TI","n":"Gestión de incidentes y mesa de servicio","a":2,"m":4,"r":2,"iso":"REN","drv":["I-03"],"sup":false,"ev":"Hay mesa de ayuda, pero la atención es reactiva y sin gestión formal de tickets."},{"id":"C04","dim":"Gobierno y servicios de TI","n":"Gestión de cambios y despliegues","a":1,"m":4,"r":3,"iso":"RES","drv":["I-02"],"sup":false,"ev":"Versiones Alpha y Beta pasan a producción con errores; no hay control formal de cambios (D1)."},{"id":"C05","dim":"Calidad y desarrollo","n":"Pruebas, validación y despliegue controlado","a":1,"m":4,"r":3,"iso":"REN","drv":["I-01"],"sup":false,"ev":"Bugs en producción que causan deserción de clientes y daño reputacional (D1, A1)."},{"id":"C06","dim":"Calidad y desarrollo","n":"Automatización y control de reprocesos","a":1,"m":3,"r":2,"iso":"REN","drv":["I-11"],"sup":true,"ev":"Hasta el 80 % del tiempo operativo se pierde en reprocesos y tareas manuales (D6)."},{"id":"C07","dim":"Procesos e información","n":"Modelado y control de procesos (BPM)","a":1,"m":4,"r":2,"iso":"ADQ","drv":["I-06"],"sup":false,"ev":"No hay herramientas para modelar ni supervisar los flujos de trabajo (D3)."},{"id":"C08","dim":"Procesos e información","n":"Gestión del conocimiento y documentación","a":2,"m":4,"r":2,"iso":"HUM","drv":["I-05"],"sup":false,"ev":"La documentación técnica no está centralizada; el saber se pierde con la rotación (D4)."},{"id":"C09","dim":"Procesos e información","n":"Sistemas de información integrados (ERP y CRM)","a":2,"m":4,"r":1,"iso":"ADQ","drv":["I-11"],"sup":false,"ev":"ERP modular propio (F3) con módulos por integrar; no hay conexión con un CRM."},{"id":"C10","dim":"Servicios digitales y clientes","n":"Oferta de servicios digitales (SaaS)","a":3,"m":4,"r":1,"iso":"EST","drv":["I-13"],"sup":false,"ev":"Aplicaciones SaaS multiplataforma y plan freemium (F2, O2)."},{"id":"C11","dim":"Servicios digitales y clientes","n":"Gestión de clientes y oportunidades (CRM)","a":1,"m":4,"r":3,"iso":"ADQ","drv":["I-10"],"sup":false,"ev":"No hay seguimiento de la cartera ni de oportunidades comerciales (D5)."},{"id":"C12","dim":"Servicios digitales y clientes","n":"Experiencia de usuario y soporte posventa","a":2,"m":4,"r":2,"iso":"REN","drv":["I-03","I-10"],"sup":true,"ev":"Hay videotutoriales y soporte (F4), pero se pierde el 20 % de los clientes cada año."},{"id":"C13","dim":"Seguridad y riesgos","n":"Protección de datos y seguridad de la información","a":2,"m":4,"r":3,"iso":"CON","drv":["I-08"],"sup":false,"ev":"Riesgo de pérdida o robo de datos de clientes; sin controles formales documentados (A2, A4)."},{"id":"C14","dim":"Seguridad y riesgos","n":"Gestión de riesgos y continuidad del negocio","a":1,"m":3,"r":2,"iso":"CON","drv":["I-12"],"sup":false,"ev":"El PETI identifica riesgos del plan, pero no hay plan de continuidad del negocio (A7)."},{"id":"C15","dim":"Talento y cultura","n":"Competencias y capacitación del equipo","a":3,"m":4,"r":1,"iso":"HUM","drv":["I-09"],"sup":true,"ev":"Equipo de 10 personas comprometido y en capacitación constante (F5, O5)."},{"id":"C16","dim":"Talento y cultura","n":"Retención de talento y fuga de conocimiento","a":2,"m":4,"r":2,"iso":"HUM","drv":["I-09"],"sup":false,"ev":"Rotación y fuga de conocimiento; sobrecosto del 25 % (A3, A6)."},{"id":"C17","dim":"Medición del desempeño","n":"Indicadores y medición del desempeño (BSC)","a":1,"m":3,"r":3,"iso":"RES","drv":["I-04"],"sup":false,"ev":"Diagnóstico BSC en 153/400; no hay KPI definidos para los objetivos."}],"evals":[{"n":"Eval 1","fecha":"2026-10-22","mes":0,"s":[7,5,5,4,5,7,3,7,8,6,3,2,5,5,6,2,1,3,7,6,5,2,1,3,6,2,3,3,2,2,1,2,3,2,3,4,3,2,1,6]}],"riesgos":[{"n":"Incumplimiento de empleados o proveedores","acc":"Pólizas","p":3,"i":3},{"n":"Retrasos en la implementación","acc":"Metodología SCRUM","p":2,"i":3},{"n":"Despido o renuncia","acc":"Documentación de procesos","p":1,"i":2},{"n":"Nuevos requerimientos","acc":"Modificar cronograma","p":3,"i":3},{"n":"Desfinanciamiento","acc":"Informar a gerencia","p":3,"i":3}]};
+const REF={"persp":{"F":"Finanzas","C":"Clientes","P":"Procesos internos","A":"Aprendizaje y crecimiento"},"edges":[["A1","P1"],["A2","P2"],["A3","P5"],["P1","C1"],["P2","C1"],["P3","C2"],["P4","C3"],["C1","F1"],["C2","F2"],["C2","F3"],["C3","F3"]],"fases":["","Estabilizar","Formalizar","Vender mejor","Expandir"],"lvl":["Inexistente","Inicial","En desarrollo","Definido","Gestionado","Optimizado"],"lvlDesc":["No hay práctica, proceso ni herramienta.","Acciones aisladas y reactivas; dependen de personas concretas.","Prácticas parciales o informales; sin documentar ni medir.","Procesos documentados y aplicados, con medición limitada.","Procesos medidos, controlados y mejorados con indicadores.","Mejora continua e integración con la estrategia."],"iso":{"RES":["Responsabilidad","Cada persona y grupo entiende y acepta su responsabilidad sobre la TI."],"EST":["Estrategia","La estrategia del negocio considera las capacidades actuales y futuras de la TI."],"ADQ":["Adquisición","Las inversiones en TI se hacen por razones válidas y con análisis transparente."],"REN":["Rendimiento","La TI da el servicio, el nivel y la calidad que el negocio necesita."],"CON":["Conformidad","La TI cumple la legislación, las normas y las políticas internas."],"HUM":["Comportamiento humano","Las políticas y decisiones de TI respetan a las personas que participan."]},"bscEl":[{"n":"Enfoque estratégico","res":"Sabe para quién trabaja y qué ofrece, pero no monitorea competidores, tendencias ni satisfacción.","items":[{"t":"Segmentos objetivo de clientes claros","j":"Cinco segmentos definidos en el lienzo.","acc":"Priorizar los segmentos y medir cuántos clientes e ingresos aporta cada uno.","q":"¿Conocemos claramente cuáles son los segmentos targets de clientes, en los cuales se deben enfocar los esfuerzos de la organización?"},{"t":"Necesidades de clientes por segmento","j":"Requerimientos proyecto a proyecto, sin estudios de mercado ni CRM (D5).","acc":"Hacer estudios de mercado o encuestas por segmento y registrar las necesidades en un CRM.","q":"¿Tenemos un claro conociendo de las necesidades de los clientes y el mercado, para cada uno de dichos segmentos targets?"},{"t":"Ventajas competitivas desde la satisfacción del cliente","j":"No se mide la satisfacción y se pierde el 20 % de clientes al año.","acc":"Medir la satisfacción (encuestas, NPS) y registrar por qué se va cada cliente perdido.","q":"¿Conocemos nuestros puntos de ventaja o desventaja competitiva desde la perspectiva de satisfacción de los clientes y el mercado?"},{"t":"Monitoreo periódico de competidores","j":"Benchmarking puntual (Q10, Zeti, Gnosoft), no periódico.","acc":"Repetir el benchmarking cada semestre e incluir precios, servicios y tiempos de respuesta.","q":"¿Monitoreamos periódicamente las capacidades de nuestros competidores claves?"},{"t":"Necesidades de los empleados","j":"Se aplicó la encuesta EFQM, pero no hay planes de carrera.","acc":"Crear planes de carrera, incentivos de permanencia y una medición periódica del clima laboral.","q":"¿Conocemos claramente las necesidades de nuestros empleados?"},{"t":"Expectativas de los accionistas","j":"Empresa dirigida por su fundador: expectativas conocidas, no formalizadas.","acc":"Formalizar las metas de la propiedad: rentabilidad esperada, crecimiento y reinversión.","q":"Comprendemos qué es lo que esperan nuestros accionistas?"},{"t":"Herramientas para detectar tendencias","j":"Sin vigilancia tecnológica ni análisis PESTEL periódico.","acc":"Adoptar vigilancia tecnológica y un análisis PESTEL periódico, por ejemplo cada semestre.","q":"¿Mantenemos herramientas y metodologías que nos permiten determinar las principales tendencias (impulsores y bloqueadores) que afectarán el sector y el país (tecnológicas, económicas, sociales, culturales, demográficas, políticas, etc.)?"},{"t":"Retos estratégicos identificados","j":"Retos identificados: 80 % de reprocesos, 20 % de deserción y 25 % de sobrecosto.","acc":"Actualizar la visión vencida y que la dirección priorice formalmente los retos con metas.","q":"¿Tenemos claramente identificados los principales retos estratégicos de la organización?"},{"t":"Propuesta de valor diferenciada","j":"Propuesta clara: SaaS asequible, plan gratuito, soporte y videotutoriales.","acc":"Validar la propuesta con los clientes, midiendo su satisfacción y la conversión de Free a Premium.","q":"¿Tenemos claramente identificada la propuesta de valor diferenciada que le proveeremos a los clientes"},{"t":"Modelo de negocio graficado y comunicado","j":"Modelo graficado en el lienzo, pero no comunicado al equipo.","acc":"Socializar el lienzo con todo el equipo y usarlo en la inducción del personal nuevo.","q":"¿Tenemos claramente identificado, graficado y comunicado el modelo de negocios que tendremos para entregar consistentemente dicha propuesta de valor para los clientes?"}]},{"n":"Traslado hacia el BSC","res":"Tiene proyectos y cronograma, pero no mapa estratégico, KPI ni metas por objetivo.","items":[{"t":"Desempeño de procesos","j":"Solo hay cifras globales; sin indicadores por proceso ni BPM (D3).","acc":"Definir indicadores por proceso (tiempos, errores, retrabajo) y modelarlos en una herramienta BPM.","q":"¿Tenemos información sobre el desempeño de nuestros procesos, tanto claves, como de apoyo?"},{"t":"Desempeño de proveedores y socios","j":"No se mide a los 5 partners ni a los proveedores cloud.","acc":"Medir a partners y proveedores con indicadores de ventas, disponibilidad y cumplimiento.","q":"¿Poseemos datos sobre el desempeño de nuestros proveedores y socios claves?"},{"t":"Benchmarking","j":"Un benchmarking con tres competidores, hecho una sola vez.","acc":"Hacer benchmarking periódico que incluya procesos, precios y satisfacción, no solo tecnología.","q":"¿Realizamos análisis comparativos de benchmarking para identificar nuestra posición competitiva?"},{"t":"DOFA basada en datos de desempeño","j":"DOFA completa (29 estrategias), pero sin datos de desempeño.","acc":"Construir la DOFA a partir de datos de desempeño de procesos, socios y benchmarking.","q":"¿Tenemos claramente identificadas nuestras principales fortalezas, oportunidades, debilidades y amenazas (DOFA) a través del análisis del desempeño de nuestros procesos (11), el desempeño de nuestros proveedores y socios claves (12) y la información comparativa de benchmarking (13)?"},{"t":"Visión, misión y valores documentados","j":"Misión y visión documentadas; la visión 2025 ya está vencida.","acc":"Actualizar la visión con un nuevo horizonte y declarar explícitamente los valores.","q":"¿Tenemos claramente definidas y documentadas la visión, misión y valores centrales de la organización?"},{"t":"Mapa estratégico","j":"No hay mapa estratégico; la estrategia pasa directo a proyectos.","acc":"Elaborar el mapa estratégico con las cuatro perspectivas y sus relaciones causa-efecto; el documento ya propone uno en la Figura 9.","q":"¿Los principales retos estratégicos, la propuesta de valor diferenciada que le proveeremos a los clientes y el modelo de negocios para entregar consistentemente dicha propuesta de valor, la visión y misión, son trasladados al mapa estratégico?"},{"t":"KPI por objetivo con definición operativa","j":"Los cinco objetivos estratégicos no tienen KPI.","acc":"Asignar a cada objetivo un KPI con fórmula, frecuencia, fuente de datos y responsable.","q":"¿Para cada uno de los objetivos estratégicos, definimos un grupo de indicadores claves del desempeño, con una clara definición operativa que incluye: frecuencia de medición, fuente de captura de datos, responsables, etc.?"},{"t":"Metas de corto y largo plazo por KPI","j":"Metas sueltas (−80 % de reprocesos, −60 % de errores) sin KPI formal.","acc":"Asociar cada meta a un KPI con línea base y plazos de corto y largo plazo.","q":"¿Para cada uno de los indicadores claves del desempeño, describimos metas de corto y largo plazo?"},{"t":"Iniciativas y proyectos","j":"El PETI define 3 proyectos priorizados y 4 fases.","acc":"Conectar cada proyecto del PETI con la meta y el indicador que pretende mover.","q":"¿Tenemos identificadas inductores, iniciativas y proyectos concretos de cómo vamos a conseguir dichas metas?"},{"t":"Cronogramas con recursos y responsables","j":"Cronograma de 36 meses y costos; faltan responsables.","acc":"Asignar un responsable a cada iniciativa y fijar fechas exactas de inicio y entrega.","q":"¿Para cada una de las iniciativas planteadas, tenemos descritos cronogramas de implementación, con fechas, recursos y responsables identificados?"}]},{"n":"Sincronización y despliegue","res":"La cadena de valor está identificada, pero sus procesos no tienen KPI ni despliegue, y el ERP no integra las áreas.","items":[{"t":"Procesos de la cadena de valor documentados","j":"Cadena de valor identificada, pero procesos no documentados.","acc":"Documentar cada proceso con procedimientos, manuales y responsables en la base de conocimiento.","q":"¿Tenemos una clara determinación y documentación de los procesos que componen nuestra cadena de valor (procesos claves y de apoyo)?"},{"t":"Relaciones cliente-proveedor (SIPOC)","j":"No hay caracterizaciones de proceso ni SIPOC.","acc":"Caracterizar cada proceso con SIPOC: proveedores, entradas, actividades, salidas, clientes y requisitos.","q":"¿Tenemos definidos y documentados las relaciones cliente-proveedor de nuestros procesos de la cadena de valor, en cuanto a: entradas, proveedores, actividades, salidas, clientes y sus requisitos?"},{"t":"KPI de procesos claves","j":"Ningún proceso clave tiene KPI.","acc":"Definir KPI de eficiencia, calidad e impacto para cada proceso clave.","q":"¿Para los procesos claves de la cadena de valor tenemos identificados un conjunto de KPIs en cuento a: eficiencia, calidad, impacto, etc.?"},{"t":"Objetivos, metas, KPI e iniciativas por proceso","j":"Problema y solución por eslabón, sin metas ni KPI.","acc":"Completar la matriz de la cadena de valor con objetivos, metas y KPI por eslabón.","q":"¿Para cada uno de los procesos de la cadena de valor, tenemos identificados: objetivos, metas, KPIs e iniciativas?"},{"t":"Priorización alineada con la organización","j":"El método Cassidy priorizó los proyectos según los objetivos.","acc":"Extender la priorización de Cassidy a los objetivos e indicadores de cada proceso, no solo a los proyectos.","q":"¿Los objetivos, metas, indicadores e iniciativas de los procesos de la cadena de valor, son adecuadamente priorizados con los de la organización?"},{"t":"Sincronización entre procesos","j":"El ERP no comunica las áreas entre sí.","acc":"Integrar las áreas en el ERP para que la información fluya sin reprocesos (Proyecto 2 del PETI).","q":"¿Los objetivos, metas, indicadores e iniciativas de los procesos de la cadena de valor, son adecuadamente sincronizados “entre sí”, de manera de garantizarse coordinación y flujo continuo?"},{"t":"Sincronización con socios","j":"Programa de partners sin metas compartidas.","acc":"Fijar metas compartidas con partners y proveedores e incluirlas en los acuerdos.","q":"¿Los objetivos, metas, indicadores e iniciativas de la organización están adecuadamente sincronizados con el trabajo y la estrategia de nuestros proveedores, distribuidores y socios claves (en el caso se requiera)?"},{"t":"Presupuesto ligado a objetivos","j":"El PETI está costeado, pero la inversión 2015–2019 se hizo sin plan.","acc":"Elaborar un presupuesto anual atado a los objetivos y metas del BSC.","q":"¿Nuestros presupuestos están directamente relacionados con el apoyo de los objetivos, metas, indicadores e iniciativas definidas a nivel de la organización y procesos?"},{"t":"Despliegue en cascada","j":"No hay despliegue en cascada; la dirección asigna tareas directamente.","acc":"Desplegar los objetivos en cascada hacia áreas y personas, con metas por rol.","q":"¿Los objetivos, metas, indicadores e iniciativas de los mandos medios y supervisores son definidos a través de un proceso de cascada (causa-efecto) de desde el nivel gerencial?"},{"t":"Trabajo diario alineado","j":"El 80 % del tiempo se va en tareas repetitivas y reprocesos.","acc":"Reducir el tiempo en tareas repetitivas con automatización y procesos estandarizados.","q":"¿Tenemos claramente alineado las actividades y funciones claves de nuestro trabajo diario con los objetivos, metas, indicadores e iniciativas de la organización?"}]},{"n":"Cultura de ejecución","res":"No hay calendario de medición, revisión de metas ni conexión del talento con la estrategia.","items":[{"t":"Calendario de mediciones","j":"No hay calendario de medición ni tablero de indicadores.","acc":"Crear un calendario de medición y un tablero de indicadores con frecuencias definidas.","q":"¿Tenemos un calendario de mediciones, que nos permite monitorear y documentar sistemáticamente los indicadores claves del desempeño?"},{"t":"Revisión de metas y análisis de causas","j":"Sin análisis de causa raíz; los errores se corrigen cuando aparecen.","acc":"Revisar las metas periódicamente y analizar la causa raíz de cada desviación.","q":"¿Tenemos un sistema de evaluación, control, determinación de causas y refinamiento de las principales metas de la organización y de nuestros procesos?"},{"t":"Sistemas de información con datos para control","j":"El ERP no tiene módulo de reportes (Proyecto 2 del PETI).","acc":"Agregar el módulo de reportes del ERP para tener datos de control al día.","q":"¿Los actuales sistemas de información (software y hardware) nos proveen los datos y estadísticas necesarios para controlar objetivos, metas, indicadores, iniciativas y recursos?"},{"t":"Metas personales","j":"No hay metas individuales formales.","acc":"Fijar metas individuales ligadas a los objetivos de cada área.","q":"¿Contamos con un sistema de evaluación, control, determinación de causas y refinamiento de mis principales metas personales?"},{"t":"Acciones correctivas","j":"Corrección reactiva de bugs, sin acciones planificadas.","acc":"Definir acciones correctivas planificadas cuando un indicador se desvíe de la meta.","q":"¿Acciones correctivas son definidas e implementadas cuando el desempeño de los procesos, estrategia y personales no están de acuerdo a las metas trazadas?"},{"t":"Coaching y retroalimentación","j":"Seguimiento informal; en EFQM, el 60 % percibe un liderazgo activo.","acc":"Sistematizar el seguimiento con reuniones periódicas de retroalimentación y registro del desempeño.","q":"¿Nuestros jefes y supervisores mantienen procesos de seguimiento, coaching y retroalimentación sistematizadas de nuestro desempeño?"},{"t":"Competencias por puesto","j":"Roles sin perfiles de competencias.","acc":"Elaborar perfiles de competencias para cada puesto.","q":"¿Se cuenta con una clara definición de las competencias gerenciales y los conocimientos específicos de un puesto de trabajo, para apoyar el logro de la estrategia, los objetivos y las metas a todo nivel?"},{"t":"Recursos humanos conectados con la estrategia","j":"Sin planes de carrera ni incentivos; hay fuga de conocimiento (A3, D4).","acc":"Crear planes de carrera, incentivos de permanencia y capacitación ligada a la estrategia.","q":"¿Los procesos de recursos humanos (selección, evaluación, capacitación, carrera, remuneración, etc.) están claramente conectados con los objetivos, metas e iniciativas de la organización, los procesos y las individuales?"},{"t":"Compensación ligada al BSC","j":"La organización no tiene BSC.","acc":"Implementar el BSC y ligar la evaluación del desempeño y la compensación a sus metas.","q":"¿La evaluación del desempeño y mi compensación están claramente conectadas con los objetivos, metas e iniciativas claves del BSC?"},{"t":"Líderes comunican la visión","j":"En EFQM, el 60 % dice que liderazgo y estrategia se cumplen siempre.","acc":"Actualizar la visión y reforzarla de forma sistemática con todo el equipo, no solo con una parte.","q":"¿Los líderes de alto nivel, comunican la visión, estrategia y objetivos y la refuerzan continuamente para apoyar el logro de una cultura de ejecución?"}]}],"bscDrv":[["I-07","I-10","I-13"],["I-04","I-07","I-06","I-11"],["I-06","I-07","I-11","I-02"],["I-04","I-09","I-03","I-11","I-12"]],"bscNiv":[[0,"Crítico"],[41,"En desarrollo"],[61,"Adecuado"],[81,"Excelencia"]],"causas":[{"id":"C1","n":"No hay sistema de medición del desempeño","items":[[17,1],[23,1],[31,1]],"cobit":"MEA01 · EDM02","kpis":["F1","F2","C1","C2","P3"]},{"id":"C2","n":"Sin gobierno de TI ni arquitectura empresarial","items":[[16,2],[29,2]],"cobit":"EDM01 · APO02 · APO03","kpis":["F3","C3","P1","P2","P4"]},{"id":"C3","n":"Sistemas de información fragmentados","items":[[26,2],[33,3]],"cobit":"APO14 · BAI03","kpis":["F1","P5"]},{"id":"C4","n":"Talento desconectado de la estrategia","items":[[38,2],[39,1]],"cobit":"APO07 · BAI08","kpis":["A1","A2","A3"]}],"ceipaDims":[["Visión Estratégica",2],["Capacidad Digital",1],["Dirección y Evaluación Digital",2],["Portafolio Digital",3]],"ceipaSubs":[["Visión Estratégica","Estrategia digital",2],["Visión Estratégica","Liderazgo",2],["Visión Estratégica","Cultura",2],["Capacidad Digital","Financiación e inversión",2],["Capacidad Digital","Capacidad operativa",2],["Capacidad Digital","Procesos inteligentes",1],["Capacidad Digital","Capacidad tecnológica",2],["Dirección y Evaluación Digital","Gobernanza estratégica",2],["Dirección y Evaluación Digital","Indicadores digitales",1],["Portafolio Digital","Capacidad comercial",1],["Portafolio Digital","Productos y servicios digitales",4]],"ceipaLvl":["","Inicial","Básico","Intermedio","Avanzado","Excelencia"],"ceipaActs":[["Visión Estratégica","Estrategia digital","Se hace seguimiento y evaluación de la estrategia de transformación digital.",3,"Definir indicadores clave para medir el progreso de la estrategia de transformación digital."],["Visión Estratégica","Estrategia digital","Se cuenta con una estrategia explícita de transformación digital documentada y comunicada.",2,"Diseñar e implementar un plan de comunicación que informe a todos los niveles de la organización sobre la estrategia digital y sus objetivos."],["Visión Estratégica","Estrategia digital","Se está implementando activamente la estrategia de transformación digital con acciones concretas.",2,"Crear un plan detallado de implementación de la estrategia digital que incluya cronogramas, recursos, hitos y responsabilidades."],["Visión Estratégica","Liderazgo","Se cuenta con un rol o persona competente para liderar la transformación digital.",3,"Designar a una persona dentro de la organización o contratar a un externo como líder de transformación digital, con experiencia demostrada en implementar cambios digitales en organizaciones similares."],["Visión Estratégica","Liderazgo","Los líderes y/o dueños guian de manera activa a los diferentes equipos y/o personas a través del cambio y la adopción de tecnologías digitales.",2,"Implementar canales de comunicación y colaboración digital que permitan a los directivos guiar y coordinar a los equipos de manera fluida durante el proceso de transformación digital."],["Visión Estratégica","Liderazgo","Los líderes y/o dueños están genuinamente comprometidos con la estrategia de transformación digital.",2,"Vincular el desempeño y evaluación de los directivos a los indicadores clave relacionados con la transformación digital."],["Visión Estratégica","Cultura","Se gestiona de manera efectiva la resistencia al cambio en la organización.",3,"Realizar un diagnóstico para identificar las principales fuentes de resistencia al cambio en la organización."],["Visión Estratégica","Cultura","Se promueve activamente la adopción y uso de tecnologías digitales entre los colaboradores.",2,"Implementar programas de capacitación en el uso de tecnologías digitales relevantes para diferentes áreas de la organización."],["Visión Estratégica","Cultura","Las personas muestran una actitud favorable y receptiva hacia la transformación digital.",1,"Identificar y formar embajadores digitales en diferentes áreas de la organización, que motiven y apoyen a sus colegas en la adopción de nuevas tecnologías y en la transición digital."],["Capacidad Digital","Financiación e inversión","Se realiza seguimiento y control riguroso a las inversiones en transformación digital.",3,"Establecer un sistema de seguimiento de las inversiones en transformación digital."],["Capacidad Digital","Financiación e inversión","Se cuenta con un presupuesto para invertir en iniciativas de transformación digital.",3,"Asignar un presupuesto inicial específico para la transformación digital, priorizando inversiones críticas que generen un alto impacto a corto plazo."],["Capacidad Digital","Financiación e inversión","Se realizan inversiones efectivas en transformación digital (tecnología, capacitación, consultoría, etc.).",2,"Elaborar un plan detallado de inversiones digitales para el mediano plazo."],["Capacidad Digital","Capacidad operativa","Es eficiente el uso de los recursos disponibles para el cumplimiento de las iniciativas de la transformación digital.",3,"Evaluar cómo se están utilizando actualmente los recursos disponibles para la transformación digital."],["Capacidad Digital","Capacidad operativa","Se asignan de manera oportuna recursos clave (humanos, físicos, tecnológicos, intangibles) para las iniciativas de la transformación digital.",3,"Hacer una evaluación de los recursos clave necesarios para las iniciativas de transformación digital y realizar acciones para el cierre de las brechas identificadas."],["Capacidad Digital","Capacidad operativa","Se cuenta con recursos tecnológicos para soportar las iniciativas de transformación digital (equipos, tecnologías, softwares, entre otros).",2,"Desarrollar un plan de actualización y mantenimiento de recursos tecnológicos."],["Capacidad Digital","Procesos Inteligentes","Se utilizan datos e información para mejorar continuamente los procesos.",3,"Implementar herramientas básicas de análisis de datos que puedan proporcionar información inmediata sobre los procesos críticos de la organización."],["Capacidad Digital","Procesos Inteligentes","Los procesos de la organización están optimizados mediante tecnologías digitales.",3,"Realizar una evaluación para identificar los procesos críticos que aún no están soportados por tecnologías digitales y que tienen un impacto significativo en la operación."],["Capacidad Digital","Procesos Inteligentes","Los procesos cuentan con una infraestructura tecnológica integrada - interoperabilidad (equipos, sistemas de información, comunicación y operación).",3,"Identificar brechas críticas en la infraestructura tecnológica actual que afecten la integración de equipos, sistemas de información, comunicación y operación."],["Capacidad Digital","Capacidad Tecnológica","Se evalúa el impacto de las tecnologías digitales en a la estrategia de transformación digital.",3,"Medir el impacto de las tecnologías digitales actuales en el modelo de negocio y la propuesta de valor."],["Capacidad Digital","Capacidad Tecnológica","Se dispone de tecnologías digitales que contribuyan a la estrategia de transformación digital (inteligencia artificial, internet de las cosas, analítica de datos, etc.).",3,"Identificar las tecnologías digitales más críticas que puedan aportar valor inmediato a la organización y su propuesta de valor."],["Capacidad Digital","Capacidad Tecnológica","Se cuenta con estrategias de exploración y adopción de nuevas tecnologías digitales.",2,"Crear un plan para la exploración y adopción de nuevas tecnologías digitales que incluya la definición de un proceso de evaluación, la identificación de áreas clave y la planificación de pruebas piloto."],["Dirección y Evaluación Digital","Gobernanza Estratégica","Existen políticas y marcos normativos para apoyar la transformación digital.",3,"Redactar una política digital básica que aborde los aspectos fundamentales de la transformación digital en la organización."],["Dirección y Evaluación Digital","Gobernanza Estratégica","Se tiene una estructura y roles definidos que permiten impulsar la transformación digital.",3,"Establecer un comité de transformación digital integrado por miembros clave de diferentes áreas funcionales para coordinar y supervisar las iniciativas de transformación digital."],["Dirección y Evaluación Digital","Gobernanza Estratégica","Existen procedimientos que permiten priorizar iniciativas para la transformación digital según su nivel de importancia.",2,"Integrar la participación de los principales stakeholders en el proceso de priorización y selección de las iniciativas de transformación digital."],["Dirección y Evaluación Digital","Indicadores Digitales","Se mide o se intenta medir el progreso y los resultados de la transformación digital.",3,"Definir un conjunto de indicadores clave de desempeño básicos que sean relevantes para medir el progreso de la transformación digital."],["Dirección y Evaluación Digital","Indicadores Digitales","Se han definido mecanismos de seguimiento y evaluación de los indicadores relacionados con la transformación digital.",3,"Establecer un protocolo de monitoreo para los indicadores de transformación digital."],["Dirección y Evaluación Digital","Indicadores Digitales","Los resultados de los indicadores de la transformación digital contribuyen a la toma de decisiones estratégicas de la organización.",3,"Comenzar a incluir los resultados de los indicadores de transformación digital en las reuniones de toma de decisiones estratégicas."],["Portafolio Digital","Capacidad comercial","Se responde rápidamente cuando los clientes tienen nuevas necesidades o solicitudes.",3,"Introducir un sistema que permita a los clientes hacer solicitudes, recibir respuestas rápidas y seguir el estado de sus consultas o problemas."],["Portafolio Digital","Capacidad comercial","Las iniciativas de la transformación digital contribuyen a mejorar la experiencia del cliente.",3,"Realizar una encuesta o utilizar datos actuales de retroalimentación de clientes para identificar áreas específicas donde la experiencia puede ser mejorada de inmediato."],["Portafolio Digital","Capacidad comercial","Se cuenta con presencia digital activa (sitio web, plataformas digitales) y canales digitales funcionales.",2,"Implementar estrategias para expandir y mejorar los canales digitales."],["Portafolio Digital","Productos y servicios digitales","Existe una oferta clara y diferenciada de productos o servicios digitales para los clientes o usuarios.",2,"Realizar una investigación para identificar oportunidades de nuevos productos y servicios digitales que puedan ser desarrollados."],["Portafolio Digital","Productos y servicios digitales","El uso y adopción de tecnologías digitales ha permitido el desarrollo de nuevos productos y servicios.",2,"Crear un portafolio de proyectos de innovación que utilicen tecnologías digitales para el desarrollo de nuevos productos y servicios."],["Portafolio Digital","Productos y servicios digitales","Se ofrecen productos o servicios en formato digital que antes eran principalmente presenciales o físicos.",1,"Establecer un sistema de gestión de innovación que se enfoque en la identificación continua de oportunidades para digitalizar productos y servicios físicos."]],"porter":[["Rivalidad entre competidores",3,"6.805 empresas activas en Colombia"],["Poder de los clientes",3,"Muchas opciones nacionales y SaaS globales"],["Amenaza de nuevos competidores",3,"575 startups nuevas (2023–2025)"],["Amenaza de sustitutos",3,"Apps gratuitas, Excel, procesos manuales"],["Poder de los proveedores",1,"Abundan alternativas open source"]],"cadena":[["Infraestructura de la empresa","apoyo","crit",["C01","C02","C17"],"Sin arquitectura empresarial ni planeación formal (D2)."],["Gestión de recursos humanos","apoyo","reg",["C15","C16"],"Equipo comprometido, pero con fuga de conocimiento (A3, A6)."],["Desarrollo de tecnología","apoyo","crit",["C07","C08","C09"],"ERP propio y SaaS (F2, F3); sin gestión del conocimiento ni BPM (D3, D4)."],["Compras y aprovisionamiento","apoyo","ok",[],"Código abierto y nube económica (O3): estructura de costos liviana."],["Logística de entrada","primaria","reg",["C07"],"Levantamiento de requerimientos sin procesos estandarizados (D3)."],["Operaciones (desarrollo y QA)","primaria","crit",["C04","C05","C06"],"Versiones con errores en producción (D1) y 80 % de reprocesos (D6)."],["Logística de salida (SaaS)","primaria","ok",["C10"],"Despliegue ágil en la nube, multiplataforma (F2)."],["Marketing y ventas","primaria","crit",["C11"],"Sin seguimiento comercial ni CRM (D5)."],["Servicio posventa","primaria","reg",["C03","C12"],"Atención reactiva, sin gestión formal de tickets."]],"dofa":{"D":[["D1","Actualizaciones con errores y bugs en producción","Inestabilidad técnica al publicar cambios en las aplicaciones activas."],["D2","Ausencia de arquitectura empresarial y planeación estratégica","No hay un marco formal que guíe la evolución tecnológica según el negocio."],["D3","Falta de software especializado (BPM) para procesos clave","No hay herramientas para modelar y supervisar los flujos de trabajo."],["D4","Carencia en la gestión del conocimiento","La documentación no está centralizada; el saber técnico se pierde con la rotación."],["D5","Sin herramienta de seguimiento de clientes (CRM)","No hay sistema para administrar la cartera y las oportunidades comerciales."],["D6","Reprocesos y tareas repetitivas (hasta el 80 % del tiempo)","Trabajo manual que absorbe la mayor parte del tiempo operativo."]],"O":[["O1","Alcance internacional (worldwide)","Se puede vender software en cualquier país a través de internet."],["O2","Atracción con modelo freeware","Licencias gratuitas para atraer usuarios, monetizadas con publicidad."],["O3","Tecnologías de bajo costo","Software libre, código abierto y nube económica disponibles."],["O4","Confianza institucional","Apertura de clientes e instituciones públicas y privadas a proyectos tecnológicos."],["O5","Disposición al aprendizaje y estándares","Disposición del equipo a capacitarse y adoptar buenas prácticas."]],"F":[["F1","5 años de experiencia en desarrollo y soporte","Estabilidad técnica y trayectoria entregando servicios."],["F2","Aplicaciones multiplataforma bajo modelo SaaS","Soluciones accesibles desde la web."],["F3","ERP modular propio","Plataforma administrativa desarrollada internamente (in-house)."],["F4","Cursos y materiales de capacitación","Videotutoriales y guías para los clientes finales."],["F5","Equipo comprometido y en capacitación constante","Personal dispuesto a aprender nuevas metodologías."],["F6","Responsabilidad social corporativa","Software asequible para pymes con baja capacidad económica."]],"A":[["A1","Pérdida de clientes y daño reputacional","Deserción de usuarios por fallas, bugs e inestabilidad."],["A2","Riesgos legales y demandas","Incumplimiento de términos del servicio o pérdida de información de clientes."],["A3","Fuga de conocimiento y dependencia de terceros","Renuncia o incumplimiento de empleados clave o proveedores."],["A4","Vulnerabilidad de activos","Robo o compromiso de activos tecnológicos e información."],["A5","Pérdida financiera por reprocesos o marketing fallido","Dinero perdido en campañas de bajo retorno o corrigiendo errores."],["A6","Mercado laboral muy competitivo","Competencia por talento técnico, salarios e incentivos."],["A7","Riesgo para la continuidad del negocio","Ineficiencias internas sumadas a las exigencias del mercado."]]},"strats":[["FO1","FO","Expandir los servicios a nivel internacional aprovechando los 5 años de experiencia.",["F1","O1"]],["FO2","FO","Llevar las aplicaciones SaaS multiplataforma a mercados internacionales por canales de internet.",["F2","O1"]],["FO3","FO","Ampliar el ERP propio con herramientas de código abierto y bajo costo.",["F3","O3"]],["FO4","FO","Usar videotutoriales y guías para facilitar la adopción de las apps gratuitas y monetizar con publicidad.",["F4","O2"]],["FO5","FO","Aprovechar el compromiso del equipo para aplicar buenas prácticas y mejorar la calidad.",["F5","O5"]],["FO6","FO","Usar la RSC y la confianza institucional para crear alianzas que acerquen tecnología asequible a pymes.",["F6","O4"]],["DO1","DO","Capacitar al equipo en buenas prácticas de desarrollo, pruebas y despliegue para reducir bugs.",["D1","O5"]],["DO2","DO","Adoptar estándares para establecer arquitectura empresarial y planeación estratégica.",["D2","O5"]],["DO3","DO","Implementar herramientas BPM de código abierto o bajo costo para modelar y supervisar procesos.",["D3","O3"]],["DO4","DO","Implementar una plataforma centralizada de gestión del conocimiento de bajo costo.",["D4","O3"]],["DO5","DO","Implementar un CRM de bajo costo o libre para seguimiento comercial y gestión de cartera.",["D5","O3"]],["DO6","DO","Automatizar tareas repetitivas con herramientas libres para liberar tiempo operativo.",["D6","O3"]],["DO7","DO","Aprovechar la confianza de clientes e instituciones para impulsar la mejora organizacional.",["D2","O4"]],["DO8","DO","Crear procedimientos de documentación, transferencia de conocimiento y capacitación interna.",["D4","O5"]],["FA1","FA","Usar la experiencia para fortalecer pruebas, mantenimiento y atención de incidentes.",["F1","A1"]],["FA2","FA","Fortalecer seguridad, disponibilidad y protección de datos del SaaS y revisar términos del servicio.",["F2","A2"]],["FA3","FA","Usar el conocimiento del ERP para controles de acceso, respaldos y protección de activos.",["F3","A4"]],["FA4","FA","Usar videotutoriales y guías para reducir errores de usuario y mejorar la satisfacción.",["F4","A1"]],["FA5","FA","Promover documentación y capacitación cruzada para reducir dependencia de personas o proveedores.",["F5","A3"]],["FA6","FA","Usar la RSC y el compromiso con pymes para diferenciarse de la competencia.",["F6","A6"]],["FA7","FA","Estandarizar las actividades críticas para mejorar tiempos de respuesta y continuidad.",["F1","A7"]],["DA1","DA","Proceso formal de pruebas, validación y despliegue controlado de actualizaciones.",["D1","A1"]],["DA2","DA","Marco de arquitectura empresarial y planeación que identifique riesgos y prioridades.",["D2","A7"]],["DA3","DA","Herramientas BPM para estandarizar procesos y bajar costos de ineficiencia.",["D3","A5"]],["DA4","DA","Centralizar documentación y transferencia de conocimiento ante salidas de personal.",["D4","A3"]],["DA5","DA","CRM para seguir clientes y medir campañas, evitando marketing poco efectivo.",["D5","A5"]],["DA6","DA","Priorizar y automatizar tareas repetitivas para proteger la continuidad.",["D6","A7"]],["DA7","DA","Fortalecer control de cambios, pruebas de seguridad y respaldo y recuperación.",["D1","A2"]],["DA8","DA","Políticas de documentación, permisos y protección contra acceso no autorizado.",["D4","A4"]]],"inversion":[["Desarrollo",12837000],["Inventario",9494093],["Soporte",8290000],["Tecnología",3625695]],"bench":[["Infraestructura","Nube pública","Nube privada","Nube híbrida","Nube pública"],["Sistema operativo","Linux","Linux","Linux","FreeBSD"],["Base de datos","MySQL","MySQL y NoSQL","MySQL y PostgreSQL","DynamoDB"],["Desarrollo","React JS, PHP","React JS, Python","Python, Node.js","Python, Java"],["Plataformas","Navegador","Multiplataforma","Multiplataforma","Multiplataforma"]],"empresa":{"ficha":[["Ubicación","Girardot, Cundinamarca"],["Fundación","2014; formalizada en 2016"],["Sector","Software y servicios de TI"],["Personal","10 empleados, 5 en TI"],["Productos","Apolo Académico, Apolo II Mobile, Portal ERP, AulaCloud"]],"mision":"Proporcionar soluciones informáticas de calidad, innovadoras, eficientes, seguras y asequibles para pymes de los sectores público y privado.","vision":"Ser referente latinoamericano en software SaaS y a la medida para pymes, reconocido por su estabilidad, seguridad y compromiso social hacia 2031 (propuesta)."},"fuentes":[["Diagnóstico BSC de gobierno de TI","22 oct 2026","40 enunciados, causas críticas y COBIT 2019"],["Mapa estratégico de TI (BSC)","28 oct 2026","14 objetivos, indicadores, metas y relaciones causa-efecto"],["Modelo de madurez digital del equipo","4 nov 2026","17 criterios, brechas, plan de 13 acciones"],["Resultado de madurez digital (CEIPA)","4 nov 2026","4 dimensiones, 11 subdimensiones, 33 acciones"],["DOFA, Porter, cadena de valor y lienzo","14 y 21 oct 2026","Contexto estratégico"],["Bojacá Marín (2020), PETI de TECNIFICATE, U. EAN","Tesis","Cifras del caso, 3 proyectos, Cassidy, costos y riesgos"]]};
+
+/* ===== Motor de cálculo: todo el tablero es una función de (datos, escenario, mes) ===== */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const ESCENARIOS = {
+  plan: { id: 'plan', n: 'Plan', ritmo: 100, retraso: 0, efect: 100, sobre: 0 },
+  pes: { id: 'pes', n: 'Pesimista', ritmo: 70, retraso: 3, efect: 80, sobre: 25 },
+  opt: { id: 'opt', n: 'Optimista', ritmo: 125, retraso: 0, efect: 110, sobre: 0 }
+};
+function nuevoEsc(id) {
+  const b = ESCENARIOS[id] || ESCENARIOS.plan;
+  return Object.assign({}, b, { fases: { 1: true, 2: true, 3: true, 4: true }, proy: { PY1: true, PY2: true, PY3: true } });
+}
+function mesHoy(D) {
+  if (D.meta.hoy != null) return clamp(Math.round(D.meta.hoy), 0, D.meta.horizonte);
+  const [y, m] = D.meta.inicio.split('-').map(Number), n = new Date();
+  return clamp((n.getFullYear() - y) * 12 + (n.getMonth() + 1 - m), 0, D.meta.horizonte);
+}
+/* Avance de una acción o proyecto: rampa lineal entre su inicio y su fin, ajustada por el escenario */
+function rampa(s, e, sc, activa) {
+  if (!activa) return () => 0;
+  const ini = (s - 1) + sc.retraso, dur = Math.max(0.5, (e - s + 1) / (sc.ritmo / 100));
+  return t => clamp((t - ini) / dur, 0, 1);
+}
+function rampaReal(a, sc, hoy) {
+  const f = rampa(a.s, a.e, sc, sc.fases[a.fase] !== false);
+  if (a.real == null || a.real === '') return f;
+  const r = clamp(a.real / 100, 0, 1), dur = Math.max(0.5, (a.e - a.s + 1) / (sc.ritmo / 100));
+  const s0 = Math.min(a.s - 1, hoy), iniRest = r > 0 ? hoy : Math.max(hoy, (a.s - 1) + sc.retraso);
+  return t => {
+    if (t <= hoy) return hoy > s0 ? r * clamp((t - s0) / (hoy - s0), 0, 1) : (t >= hoy ? r : 0);
+    if (sc.fases[a.fase] === false) return r;
+    return clamp(r + Math.max(0, t - iniRest) / dur, 0, 1);
+  };
+}
+function nivelBsc(pct) { let n = REF.bscNiv[0][1]; REF.bscNiv.forEach(x => { if (pct >= x[0]) n = x[1]; }); return n; }
+const ORDEN_P = ['A', 'P', 'C', 'F'];
+
+function calcular(D, sc) {
+  const T = D.meta.horizonte, hoy = mesHoy(D), ef = sc.efect / 100, lam = D.params.lambda / 100, amb = D.params.amb / 100;
+  const M = { T, hoy, sc, acc: {}, accPlan: {}, proy: {}, proyPlan: {}, kpi: {}, crit: {}, mad: [], bsc: [], bud: [], persp: [], idx: [] };
+  const planSc = nuevoEsc('plan');
+  const serie = f => { const a = []; for (let t = 0; t <= T; t++) a.push(f(t)); return a; };
+  D.acc.forEach(a => { M.acc[a.id] = serie(rampaReal(a, sc, hoy)); M.accPlan[a.id] = serie(rampa(a.s, a.e, planSc, true)); });
+  D.proy.forEach(p => { M.proy[p.id] = serie(rampa(p.s, p.e, sc, sc.proy[p.id] !== false)); M.proyPlan[p.id] = serie(rampa(p.s, p.e, planSc, true)); });
+
+  /* Presupuesto y beneficio del PETI */
+  const totC = D.proy.reduce((s, p) => s + p.c, 0), totB = D.proy.reduce((s, p) => s + p.b, 0);
+  for (let t = 0; t <= T; t++) {
+    let esp = 0, eje = 0, ben = 0, benPlan = 0;
+    D.proy.forEach(p => { esp += p.c * M.proyPlan[p.id][t]; eje += p.c * M.proy[p.id][t] * (1 + sc.sobre / 100); ben += p.b * M.proy[p.id][t] * ef; benPlan += p.b * M.proyPlan[p.id][t]; });
+    M.bud.push({ total: totC, benTotal: totB, esp, eje, ben, benPlan, bc: eje > 0 ? ben / eje : totB / totC, bcEst: eje <= 0 });
+  }
+
+  /* Puerta de medición: los KPI sin línea base se miden cuando termina la acción de medición */
+  const gate = M.acc[D.params.gate] || serie(() => 0);
+  M.gateMes = gate.findIndex(v => v >= 1 - 1e-9);
+  const medDe = id => D.med.filter(m => m.k === id && m.v !== '' && m.v != null && isFinite(m.v)).sort((a, b) => a.m - b.m);
+  const up = {}; REF.edges.forEach(e => (up[e[1]] = up[e[1]] || []).push(e[0]));
+  const g = {};
+  ORDEN_P.forEach(p => D.kpis.filter(k => k.p === p).forEach(k => {
+    const sw = k.drv.reduce((s, d) => s + (+d[1] || 0), 0);
+    g[k.id] = serie(t => {
+      const own = sw > 0 ? k.drv.reduce((s, d) => s + (M.acc[d[0]] ? M.acc[d[0]][t] : 0) * (+d[1] || 0), 0) / sw : null;
+      const us = (up[k.id] || []).filter(u => g[u]).map(u => g[u][t]);
+      const u = us.length ? mean(us) : null;
+      const v = own == null ? (u == null ? 0 : lam * u) : (u == null ? ef * own : (1 - lam) * ef * own + lam * u);
+      return clamp(v, 0, 1);
+    });
+  }));
+  M.g = g;
+  const lim = k => k.u.includes('de ') ? [0, +k.u.replace(/\D/g, '')] : (k.u.trim() === '%' && !(k.sim && k.sim.rel)) ? [0, 100] : [-1e9, 1e9];
+  D.kpis.forEach(k => {
+    const ms = medDe(k.id), L = lim(k);
+    M.kpi[k.id] = serie(t => {
+      const o = { t, g: g[k.id][t], v: null, a: null, e: clamp(t / Math.max(1, k.h), 0, 1), st: 'nd', real: false, sim: false, base: null, meta: null };
+      if (k.calc === 'bc') {
+        const b = M.bud[t]; o.v = b.bc; o.base = k.base; o.meta = k.meta; o.a = clamp(o.v / k.meta, 0, 1.5); o.est = b.bcEst;
+        o.st = o.v >= k.meta - 0.005 ? 'ok' : o.v >= 1 ? 'mod' : 'crit'; return o;
+      }
+      let base = k.base, sim = false, m0 = 0;
+      const prev = ms.filter(m => m.m <= t), ancla = prev.length ? prev[prev.length - 1] : null;
+      if (base == null || base === '') {
+        base = null;
+        if (ms.length && ms[0].m <= t) { base = +ms[0].v; m0 = ms[0].m; }
+        else if (k.sim && M.gateMes >= 0 && t >= M.gateMes && (k.sim.rel || D.params.simBases)) { base = k.sim.base; sim = true; }
+        if (base == null) return o;
+      }
+      base = +base; o.base = base; o.sim = sim;
+      const metaO = (k.meta == null || k.meta === '') ? null : +k.meta;
+      if (metaO == null) { o.v = ancla ? +ancla.v : base; o.st = 'sm'; o.real = !!(ancla && ancla.m === t); return o; }
+      const g0 = g[k.id][m0], gr = x => m0 > 0 ? (g0 >= 1 ? 0 : clamp((g[k.id][x] - g0) / (1 - g0), 0, 1)) : g[k.id][x];
+      const vm = x => base + (metaO - base) * gr(x);
+      let v = vm(t);
+      if (ancla) { v = +ancla.v + (vm(t) - vm(ancla.m)); o.real = ancla.m === t; }
+      const lo = Math.min(base, metaO), hi = Math.max(base, metaO);
+      v = clamp(v, Math.min(L[0], lo), Math.max(L[1], hi)); v = clamp(v, L[0], L[1]);
+      if (ancla && ancla.m === t) v = +ancla.v;
+      o.v = v; o.meta = base + (metaO - base) * amb; o.metaO = metaO;
+      o.a = Math.abs(o.meta - base) < 1e-9 ? 1 : (v - base) / (o.meta - base);
+      if (o.a >= 1 - 1e-6) o.st = 'ok';
+      else if (D.params.lente === 'final') o.st = o.a * 100 >= D.params.umbOk ? 'ok' : o.a * 100 >= D.params.umbMod ? 'mod' : 'crit';
+      else if (o.e <= 0) o.st = 'crit';
+      else { o.r = o.a / o.e; o.st = o.r * 100 >= D.params.umbOk ? 'ok' : o.r * 100 >= D.params.umbMod ? 'mod' : 'crit'; }
+      return o;
+    });
+  });
+  /* Salud por perspectiva e índice BSC */
+  for (let t = 0; t <= T; t++) {
+    const pp = {}; let sw = 0, sv = 0;
+    Object.keys(REF.persp).forEach(p => {
+      const ks = D.kpis.filter(k => k.p === p).map(k => M.kpi[k.id][t]);
+      const c = { ok: 0, mod: 0, crit: 0, nd: 0, sm: 0, n: ks.length };
+      ks.forEach(x => c[x.st]++);
+      const med = ks.filter(x => x.a != null);
+      c.idx = med.length ? mean(med.map(x => clamp(x.a, 0, 1))) * 100 : null;
+      pp[p] = c;
+      if (c.idx != null) { sw += +D.pesos[p] || 0; sv += (+D.pesos[p] || 0) * c.idx; }
+    });
+    M.persp.push(pp); M.idx.push(sw > 0 ? sv / sw : null);
+  }
+  /* Madurez (17 criterios) */
+  D.crit.forEach(c => {
+    M.crit[c.id] = serie(t => {
+      const ds = c.drv.filter(d => M.acc[d]);
+      const q = ds.length ? clamp(ef * mean(ds.map(d => M.acc[d][t])), 0, 1) : 0;
+      return +c.a + (c.m - c.a) * q;
+    });
+  });
+  const dims = [...new Set(D.crit.map(c => c.dim))];
+  M.dims = dims;
+  for (let t = 0; t <= T; t++) {
+    const gen = mean(D.crit.map(c => M.crit[c.id][t])), meta = mean(D.crit.map(c => +c.m));
+    M.mad.push({ gen, meta, dims: dims.map(d => mean(D.crit.filter(c => c.dim === d).map(c => M.crit[c.id][t]))), dimsMeta: dims.map(d => mean(D.crit.filter(c => c.dim === d).map(c => +c.m))) });
+  }
+  /* Diagnóstico BSC (40 enunciados): proyección desde la última evaluación registrada */
+  const evs = D.evals.slice().sort((a, b) => a.mes - b.mes);
+  const q = REF.bscDrv.map(dr => serie(t => clamp(ef * mean(dr.filter(d => M.acc[d]).map(d => M.acc[d][t])), 0, 1)));
+  for (let t = 0; t <= T; t++) {
+    const prev = evs.filter(e => e.mes <= t), ev = prev.length ? prev[prev.length - 1] : evs[0];
+    const items = ev.s.map((s, i) => {
+      const e = Math.floor(i / 10), q0 = q[e][Math.min(ev.mes, T)], f = t <= ev.mes || q0 >= 1 ? 0 : clamp((q[e][t] - q0) / (1 - q0), 0, 1);
+      return Math.round(+s + Math.max(0, D.params.objItem - s) * f);
+    });
+    const els = [0, 1, 2, 3].map(e => items.slice(e * 10, e * 10 + 10).reduce((a, b) => a + b, 0)), total = els.reduce((a, b) => a + b, 0);
+    M.bsc.push({ items, els, total, pct: total / 4, ev: ev.n, real: t === ev.mes, nivel: nivelBsc(total / 4) });
+  }
+  /* Avance global del plan */
+  M.plan = serie(t => mean(D.acc.map(a => M.acc[a.id][t])) * 100);
+  M.planPlan = serie(t => mean(D.acc.map(a => M.accPlan[a.id][t])) * 100);
+  return M;
+}
+function estadoAcc(M, a, t) {
+  const p = M.acc[a.id][t], pl = M.accPlan[a.id][t];
+  if (p >= 1 - 1e-9) return ['ok', 'Completada'];
+  if (pl - p > 0.1) return ['crit', 'Atrasada'];
+  if (p > 0) return ['mod', 'En curso'];
+  return ['nd', 'Próxima'];
+}
+if (typeof module !== 'undefined') module.exports = { calcular, nuevoEsc, ESCENARIOS, mesHoy, estadoAcc, clamp, mean, nivelBsc };
+
+/* ===== Estado, persistencia y utilidades ===== */
+const KEY = 'tecnificate-cio-v2', mem = {};
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v == null ? (mem[k] ?? null) : JSON.parse(v); } catch (e) { return mem[k] ?? null; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) { } }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n, d = 0) => Number(n).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
+const sg = (n, d = 0) => (n > 0 ? '+' : '') + nf(n, d);
+const VIEWS = [['resumen', 'Resumen'], ['scorecard', 'Scorecard BSC'], ['madurez', 'Madurez'], ['portafolio', 'Portafolio'], ['riesgos', 'Riesgos y brechas'], ['contexto', 'Contexto'], ['datos', 'Datos y método']];
+const ST = { ok: 'Normal', mod: 'Moderado', crit: 'Crítico', nd: 'Por medir', sm: 'Sin meta' };
+const SC = { ok: 'var(--ok)', mod: 'var(--mod)', crit: 'var(--crit)', nd: 'var(--nd)', sm: 'var(--nd)' };
+const PC = { F: 'var(--pF)', C: 'var(--pC)', P: 'var(--pP)', A: 'var(--pA)' };
+const FC = ['', 'var(--f1)', 'var(--f2)', 'var(--f3)', 'var(--f4)'];
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const CICLOS = { 1: ['Mensual', 'mes'], 3: ['Trimestral', 'trimestre'], 4: ['Cuatrimestral', 'cuatrimestre'], 6: ['Semestral', 'semestre'] };
+
+let D = clone(CASE), M = null, MP = null, NARROW = false, playing = null;
+const S = { view: 'resumen', t: 0, ciclo: 1, sc: nuevoEsc('plan'), simOpen: false, theme: 'auto', kpiSel: 'F1', fq: '', fp: '', fs: '', win: 0, y0: false, madTab: 'modelo', critSel: 'C04', itemSel: 16, ceUrg: 0, ceDim: '', datTab: 'kpis', dofaSel: 'D1', medK: 'F1', io: '' };
+
+function cargar() {
+  const g = store.get(KEY);
+  if (g && g.v === CASE.v && g.D && Array.isArray(g.D.kpis) && g.D.kpis.length) {
+    D = g.D;
+    ['ciclo', 'theme', 'simOpen', 'kpiSel', 'madTab', 'datTab'].forEach(k => { if (g.ui && g.ui[k] != null) S[k] = g.ui[k]; });
+    if (g.ui && g.ui.sc && g.ui.sc.fases) S.sc = g.ui.sc;
+  }
+}
+let saveT = null;
+function guardarYa() { clearTimeout(saveT); store.set(KEY, { v: CASE.v, D, ui: { ciclo: S.ciclo, theme: S.theme, simOpen: S.simOpen, kpiSel: S.kpiSel, madTab: S.madTab, datTab: S.datTab, sc: S.sc }, at: Date.now() }); }
+function guardar(pronto) { clearTimeout(saveT); if (pronto) return guardarYa(); saveT = setTimeout(guardarYa, 250); }
+const editado = () => JSON.stringify(D) !== JSON.stringify(CASE);
+function recalc() {
+  M = calcular(D, S.sc);
+  MP = esPlan() ? M : calcular(D, nuevoEsc('plan'));
+  S.t = clamp(S.t, 0, M.T);
+}
+function esPlan() { const a = S.sc, b = ESCENARIOS.plan; return a.ritmo === b.ritmo && a.retraso === b.retraso && a.efect === b.efect && a.sobre === b.sobre && [1, 2, 3, 4].every(f => a.fases[f] !== false) && ['PY1', 'PY2', 'PY3'].every(p => a.proy[p] !== false); }
+function nombreEsc() { for (const id in ESCENARIOS) { const b = ESCENARIOS[id], a = S.sc; if (a.ritmo === b.ritmo && a.retraso === b.retraso && a.efect === b.efect && a.sobre === b.sobre && [1, 2, 3, 4].every(f => a.fases[f] !== false) && ['PY1', 'PY2', 'PY3'].every(p => a.proy[p] !== false)) return b.n; } return 'Personalizado'; }
+
+/* ---------- Fechas y cortes ---------- */
+function fecha(t, largo) { const [y, m] = D.meta.inicio.split('-').map(Number), i = m - 1 + t, yy = y + Math.floor(i / 12), mm = ((i % 12) + 12) % 12; return largo ? MESL[mm] + ' de ' + yy : MES[mm] + ' ' + yy; }
+function tipoCorte(t) { return t === 0 ? 'Línea base' : t > M.hoy ? 'Proyección' : 'Seguimiento'; }
+const tPrev = () => Math.max(0, S.t - S.ciclo);
+function periodos() { const a = []; for (let t = 0; t <= M.T; t += S.ciclo) a.push(t); if (a[a.length - 1] !== M.T) a.push(M.T); return a; }
+
+/* ---------- KPI ---------- */
+const kById = id => D.kpis.find(k => k.id === id);
+const aById = id => D.acc.find(a => a.id === id);
+const esRel = k => !!(k.sim && k.sim.rel && (k.base == null || k.base === ''));
+function fmtK(k, v) {
+  if (v == null) return '—';
+  if (k.u.includes('de ')) return Math.round(v) + k.u;
+  return (esRel(k) && v > 0 ? '+' : '') + nf(v, k.dec || 0) + k.u;
+}
+function metaTxt(k, o) { if (o && o.meta != null) return fmtK(k, o.meta); if (k.meta != null && k.meta !== '') return fmtK(k, +k.meta); return k.metaTxt || 'Por fijar'; }
+function conteo(t, MM) { const c = { ok: 0, mod: 0, crit: 0, nd: 0, sm: 0 }; D.kpis.forEach(k => c[(MM || M).kpi[k.id][t].st]++); return c; }
+const pill = (st, txt) => `<span class="pill s-${st}">${esc(txt || ST[st])}</span>`;
+const lvlName = x => REF.lvl[clamp(Math.round(x), 0, 5)];
+function prioridades(t) { return D.crit.map(c => { const l = M.crit[c.id][t], br = Math.max(0, c.m - l); return { c, l, br, pr: br * c.r, pr0: Math.max(0, c.m - c.a) * c.r }; }).sort((a, b) => b.pr - a.pr || b.pr0 - a.pr0); }
+const expo = r => r.p * r.i;
+const nivR = e => e >= 6 ? 'crit' : e >= 3 ? 'mod' : 'ok';
+
+/* ---------- Gráficos ---------- */
+function spark(vals, cur, color) {
+  const w = 96, h = 26, xs = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
+  if (xs.length < 2) return '<span class="mut xs">—</span>';
+  const mn = Math.min(...xs.map(p => p[1])), mx = Math.max(...xs.map(p => p[1])), n = vals.length - 1;
+  const X = i => 3 + i / n * (w - 6), Y = v => mx === mn ? h / 2 : h - 4 - (v - mn) / (mx - mn) * (h - 8);
+  const dot = vals[cur] != null ? `<circle cx="${X(cur)}" cy="${Y(vals[cur])}" r="3" style="fill:${color}"/>` : '';
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${xs.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" style="fill:none;stroke:${color};stroke-width:1.6;opacity:.75"/>${dot}</svg>`;
+}
+function ticksY(lo, hi, n = 4) {
+  const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag, st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, a = [];
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) a.push(+v.toFixed(6));
+  return a;
+}
+/* Gráfico de líneas genérico. series: [{vals:[por mes], color, dash, w, name, fmt}], xs: meses a dibujar */
+function lineas(o) {
+  const W = NARROW ? 380 : 760, H = o.h || (NARROW ? 220 : 260), mg = { l: 46, r: NARROW ? 12 : 16, t: 14, b: 30 }, xs = o.xs, lo = xs[0], hi = xs[xs.length - 1];
+  let vs = []; o.series.forEach(s => xs.forEach(t => { if (s.vals[t] != null) vs.push(s.vals[t]); })); (o.refs || []).forEach(r => vs.push(r.v));
+  if (!vs.length) return '<p class="empty">Este indicador todavía no tiene mediciones en la ventana elegida.</p>';
+  let mn = Math.min(...vs), mx = Math.max(...vs); if (o.y0) { mn = Math.min(mn, 0); mx = Math.max(mx, 0); } if (o.ymax != null) mx = Math.max(mx, o.ymax);
+  const pad = (mx - mn || Math.abs(mx) || 1) * 0.1; mn -= o.y0 && mn === 0 ? 0 : pad; mx += pad;
+  const X = t => mg.l + (hi === lo ? 0.5 : (t - lo) / (hi - lo)) * (W - mg.l - mg.r), Y = v => mg.t + (1 - (v - mn) / (mx - mn)) * (H - mg.t - mg.b);
+  const fy = o.fy || (v => nf(v, Math.abs(mx - mn) < 5 ? 1 : 0));
+  let g = '';
+  ticksY(mn, mx).forEach(v => { g += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--rule)"/><text x="${mg.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" class="m">${fy(v)}</text>`; });
+  const every = Math.ceil(xs.length / (NARROW ? 7 : 13));
+  xs.forEach((t, i) => { if (i % every === 0 || i === xs.length - 1 && (xs.length - 1) % every > every / 2) g += `<text x="${X(t)}" y="${H - 10}" text-anchor="middle" font-size="11" class="m">${t}</text>`; });
+  g += `<text x="${W - mg.r}" y="${H + 2}" text-anchor="end" font-size="10.5" class="m">mes del plan</text>`;
+  (o.refs || []).forEach(r => { g += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${Y(r.v)}" y2="${Y(r.v)}" style="stroke:${r.color};stroke-width:1.4;stroke-dasharray:6 4"/><text x="${W - mg.r - 4}" y="${Y(r.v) - 5}" text-anchor="end" font-size="11" font-weight="650" style="fill:${r.color}">${esc(r.label)}</text>`; });
+  if (M.hoy >= lo && M.hoy <= hi && M.hoy !== S.t) g += `<line x1="${X(M.hoy)}" x2="${X(M.hoy)}" y1="${H - mg.b}" y2="${H - mg.b + 6}" style="stroke:var(--ink);stroke-width:2"/>`;
+  if (S.t >= lo && S.t <= hi) g += `<line x1="${X(S.t)}" x2="${X(S.t)}" y1="${mg.t - 4}" y2="${H - mg.b}" style="stroke:var(--ink);stroke-width:1.2;opacity:.55"/>`;
+  o.series.forEach(s => {
+    const pts = xs.filter(t => s.vals[t] != null);
+    if (!pts.length) return;
+    const path = a => a.map((t, i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(s.vals[t]).toFixed(1)).join('');
+    if (s.split) {
+      const a = pts.filter(t => t <= S.t), b = pts.filter(t => t >= S.t);
+      if (a.length > 1) g += `<path d="${path(a)}" style="fill:none;stroke:${s.color};stroke-width:${s.w || 2.4};stroke-linejoin:round"/>`;
+      if (b.length > 1) g += `<path d="${path(b)}" style="fill:none;stroke:${s.color};stroke-width:${(s.w || 2.4) - .6};stroke-dasharray:5 4;opacity:.6"/>`;
+    } else g += `<path d="${path(pts)}" style="fill:none;stroke:${s.color};stroke-width:${s.w || 1.6};${s.dash ? 'stroke-dasharray:' + s.dash + ';' : ''}opacity:${s.op || 1};stroke-linejoin:round"/>`;
+    if (s.dots) pts.forEach(t => { const cur = t === S.t; g += `<circle cx="${X(t)}" cy="${Y(s.vals[t])}" r="${cur ? 5.5 : (pts.length > 20 ? 2 : 3)}" style="fill:${cur ? s.color : 'var(--surface)'};stroke:${s.color};stroke-width:1.8"/>`; });
+    if (s.marks) s.marks.filter(t => t >= lo && t <= hi && s.vals[t] != null).forEach(t => { g += `<circle cx="${X(t)}" cy="${Y(s.vals[t])}" r="7" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`; });
+  });
+  const bw = xs.length > 1 ? (W - mg.l - mg.r) / (xs.length - 1) : W;
+  xs.forEach(t => { const tip = (o.tip ? o.tip(t) : ''); g += `<rect x="${X(t) - bw / 2}" y="${mg.t - 6}" width="${bw}" height="${H - mg.t - mg.b + 12}" style="fill:transparent;cursor:pointer" data-a="setT" data-t="${t}" data-tip="${esc(tip)}"/>`; });
+  return `<svg class="ch" viewBox="0 0 ${W} ${H + 6}" role="img" aria-label="${esc(o.label || 'Gráfico de tendencia')}">${g}</svg>`;
+}
+function radar(axes, series, max, size = 300) {
+  const cx = size / 2, cy = size / 2 + 4, R = size * 0.33, n = axes.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / max, cy + Math.sin(a) * R * v / max]; };
+  let g = '';
+  const rings = max <= 5 ? max : 4;
+  for (let r = 1; r <= rings; r++) { const v = max * r / rings; g += `<polygon points="${axes.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ')}" style="fill:none;stroke:var(--rule)"/><text x="${cx + 3}" y="${cy - R * r / rings + 4}" font-size="10" class="m">${nf(v)}</text>`; }
+  axes.forEach((a, i) => {
+    const [x, y] = pt(i, max); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" style="stroke:var(--rule)"/>`;
+    const [lx, ly] = pt(i, max * 1.2), anchor = Math.abs(lx - cx) < 6 ? 'middle' : lx > cx ? 'start' : 'end', w = a.split(' ');
+    const lines = w.length > 2 ? [w.slice(0, Math.ceil(w.length / 2)).join(' '), w.slice(Math.ceil(w.length / 2)).join(' ')] : [a];
+    g += `<text x="${lx}" y="${ly - (lines.length - 1) * 6}" font-size="11.5" font-weight="600" text-anchor="${anchor}">${lines.map((l, k) => `<tspan x="${lx}" dy="${k ? 13 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+  });
+  series.forEach(s => {
+    g += `<polygon points="${s.vals.map((v, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ')}" style="fill:${s.color};fill-opacity:${s.fill ?? .16};stroke:${s.color};stroke-width:${s.dash ? 1.5 : 2.2};${s.dash ? 'stroke-dasharray:5 4;' : ''}"/>`;
+    if (!s.dash) s.vals.forEach((v, i) => { const [x, y] = pt(i, v); g += `<circle cx="${x}" cy="${y}" r="4" style="fill:${s.color}" data-tip="${esc(axes[i] + ': ' + (s.fmt ? s.fmt(v) : nf(v, 1)))}"/>`; });
+  });
+  return `<svg class="ch" viewBox="-78 -8 ${size + 156} ${size + 24}" style="max-width:${size + 156}px;margin:0 auto" role="img" aria-label="Gráfico radar">${g}</svg>`;
+}
+function donut(parts, center, sub) {
+  const tot = parts.reduce((a, p) => a + p.v, 0), r = 58, cx = 80, cy = 80; let acc = 0, g = '';
+  parts.forEach(p => { const f0 = acc / tot, f1 = (acc + p.v) / tot; acc += p.v; const a0 = -Math.PI / 2 + f0 * 2 * Math.PI, a1 = -Math.PI / 2 + f1 * 2 * Math.PI; g += `<path d="M${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 ${f1 - f0 > .5 ? 1 : 0} 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}" style="fill:none;stroke:${p.c};stroke-width:24" data-tip="${esc(p.l + ': ' + p.t)}"/>`; });
+  g += `<text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="18" font-weight="750" style="font-family:var(--display)">${esc(center)}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="10.5" class="m">${esc(sub)}</text>`;
+  return `<div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center"><svg class="ch" viewBox="0 0 160 160" role="img" aria-label="Gráfico de anillo">${g}</svg><div class="legend" style="display:grid;gap:6px;margin:0">${parts.map(p => `<span><i style="background:${p.c}"></i>${esc(p.l)}: <b style="color:var(--ink)">${esc(p.t)}</b></span>`).join('')}</div></div>`;
+}
+function barRow(label, v, max, txt, color, mark, tip, stk) {
+  return `<div class="row3${stk ? ' stk' : ''}" data-tip="${esc(tip || '')}"><span>${label}</span><span class="bar"><i style="width:${clamp(v / max * 100, 0, 100)}%;background:${color}"></i>${mark != null ? `<u style="left:${clamp(mark / max * 100, 0, 100)}%"></u>` : ''}</span><b>${txt}</b></div>`;
+}
+function stackBar(c) { const n = c.n || 1; return `<span class="stack">${['crit', 'mod', 'ok', 'nd', 'sm'].map(s => c[s] ? `<i style="width:${c[s] / n * 100}%;background:${SC[s]};${s === 'nd' || s === 'sm' ? 'opacity:.45' : ''}" data-tip="${c[s]} ${ST[s].toLowerCase()}"></i>` : '').join('')}</span>`; }
+function wrap(txt, n) { const w = String(txt).split(' '), out = []; let l = ''; w.forEach(x => { if ((l + ' ' + x).trim().length > n && l) { out.push(l); l = x; } else l = (l + ' ' + x).trim(); }); if (l) out.push(l); return out; }
+function extAcc(ser) { let s = 0, e = null; for (let t = 0; t < ser.length; t++) { if (ser[t] <= 1e-9) s = t; if (e == null && ser[t] >= 1 - 1e-9) e = t; } return [ser[ser.length - 1] <= 1e-9 ? null : s, e]; }
+const ICO = {
+  play: '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z" fill="currentColor"/></svg>',
+  prev: '<svg viewBox="0 0 16 16"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', next: '<svg viewBox="0 0 16 16"><path d="m5.5 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sim: '<svg viewBox="0 0 16 16"><path d="M2 4h6M12 4h2M2 12h2M8 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  pdf: '<svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h5M6 11.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  theme: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>'
+};
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2600); }
+
+/* ===== Vistas: Resumen y Scorecard ===== */
+const V = {};
+function subCorte() { return `Mes ${S.t}, ${fecha(S.t, true)}. ${tipoCorte(S.t)}${S.t > M.hoy ? ' con el escenario ' + nombreEsc() : S.t > 0 ? ': mediciones registradas y, donde faltan, el avance según el plan' : ''}.`; }
+function vh(t, p, extra) { return `<div class="vh"><div><h1>${t}</h1><p>${p}</p></div>${extra || ''}</div>`; }
+function dPlan(val, plan, d, inv) { if (MP === M || Math.abs(val - plan) < Math.pow(10, -d) / 2) return ''; const up = (val > plan) !== !!inv; return ` <b class="${up ? 'up' : 'down'}">${sg(val - plan, d)}</b> frente al plan`; }
+
+function alertas(t) {
+  const A = [], b = M.bud[t], bs = M.bsc[t], c = conteo(t);
+  if (bs.pct < 41) A.push({ s: 'crit', t: `Diagnóstico BSC en nivel crítico (${nf(bs.pct, 1)} %)`, d: `El punto más débil es ${REF.bscEl[bs.els.indexOf(Math.min(...bs.els))].n.toLowerCase()}, con ${Math.min(...bs.els)} de 100.`, go: 'madurez', tab: 'bsc' });
+  if (c.nd) A.push({ s: t > 3 ? 'crit' : 'mod', t: `${c.nd} indicadores siguen sin línea base`, d: M.gateMes >= 0 ? `Se miden al terminar ${D.params.gate} (definir KPI y medir la línea base): mes ${M.gateMes} en este escenario.` : `La acción ${D.params.gate} no termina en este escenario, así que nunca se miden.`, go: 'scorecard', fs: 'nd' });
+  const cr = D.kpis.filter(k => M.kpi[k.id][t].st === 'crit' && t > 0);
+  if (cr.length) A.push({ s: 'crit', t: `${cr.length} ${cr.length === 1 ? 'indicador crítico' : 'indicadores críticos'}: ${cr.map(k => k.id).join(', ')}`, d: D.params.lente === 'final' ? `Avance por debajo del ${D.params.umbMod} % de la meta.` : `Van por debajo del ${D.params.umbMod} % del avance esperado para este corte.`, go: 'scorecard', fs: 'crit' });
+  const tarde = D.kpis.filter(k => k.drv.length && k.meta != null && k.meta !== '').map(k => { const fin = Math.max(...k.drv.map(d => (aById(d[0]) || {}).e || 0)); return fin > k.h ? [k, fin] : null; }).filter(Boolean);
+  if (tarde.length) { const [k, fin] = tarde[0]; A.push({ s: 'mod', t: `Metas que el cronograma no alcanza: ${tarde.map(x => x[0].id).join(', ')}`, d: `La acción que las mueve termina después del plazo. Ejemplo: ${k.id} tiene meta a ${k.h} meses y su acción termina en el mes ${fin}.`, go: 'scorecard', kp: k.id }); }
+  const sinAcc = D.kpis.filter(k => !k.drv.length && !k.calc);
+  if (sinAcc.length) A.push({ s: 'mod', t: `${sinAcc.map(k => k.id).join(', ')} no ${sinAcc.length === 1 ? 'tiene' : 'tienen'} acción en el plan`, d: 'Solo avanza por el efecto de otros objetivos del mapa. Asígnele una acción en Datos.', go: 'scorecard', kp: sinAcc[0].id });
+  if (b.esp > 0) { const dv = (b.eje - b.esp) / b.esp * 100; if (Math.abs(dv) > 10) A.push({ s: Math.abs(dv) > 25 ? 'crit' : 'mod', t: `Ejecución del presupuesto ${sg(dv, 0)} % frente a lo esperado`, d: dv < 0 ? `Se han ejecutado US$ ${nf(b.eje)} y el cronograma esperaba US$ ${nf(b.esp)}.` : `Se han gastado US$ ${nf(b.eje)}, más de los US$ ${nf(b.esp)} previstos para este corte.`, go: 'portafolio' }); }
+  if (!b.bcEst && b.bc < 1) A.push({ s: 'crit', t: `El PETI no recupera la inversión (B/C ${nf(b.bc, 2)})`, d: `Cada dólar invertido devuelve ${nf(b.bc, 2)}. La meta es sostener 1,29.`, go: 'portafolio' });
+  else if (!b.bcEst && b.bc < kById('F2').meta - 0.005) A.push({ s: 'mod', t: `Beneficio/costo por debajo de la meta (${nf(b.bc, 2)})`, d: 'El retorno sigue siendo positivo, pero menor que el 1,29 estimado en el PETI.', go: 'portafolio' });
+  const atr = D.acc.filter(a => estadoAcc(M, a, t)[0] === 'crit');
+  if (atr.length) A.push({ s: atr.length > 3 ? 'crit' : 'mod', t: `${atr.length} ${atr.length === 1 ? 'acción atrasada' : 'acciones atrasadas'} frente al plan`, d: atr.slice(0, 3).map(a => a.id + ' ' + a.n).join('; ') + (atr.length > 3 ? '…' : '.'), go: 'portafolio' });
+  const ra = D.riesgos.filter(r => expo(r) >= 6).length;
+  if (ra) A.push({ s: ra >= 3 ? 'mod' : 'info', t: `${ra} de ${D.riesgos.length} riesgos del plan en zona alta`, d: 'Probabilidad por impacto igual o mayor que 6. Revise las acciones de respuesta.', go: 'riesgos' });
+  const pr = prioridades(t)[0];
+  if (pr && pr.pr >= 6) A.push({ s: 'info', t: `Mayor brecha de madurez: ${pr.c.id} ${pr.c.n}`, d: `Nivel ${nf(pr.l, 1)} frente a meta ${pr.c.m}; prioridad ${nf(pr.pr, 1)} (brecha por riesgo).`, go: 'riesgos' });
+  if (!A.some(a => a.s === 'crit')) A.push({ s: 'ok', t: 'Sin alertas críticas en este corte', d: 'Ningún indicador, presupuesto ni diagnóstico está en zona roja.', go: 'scorecard' });
+  const o = { crit: 0, mod: 1, info: 2, ok: 3 };
+  return A.sort((x, y) => o[x.s] - o[y.s]);
+}
+function cambios(t) {
+  if (t === 0) return [];
+  const p = tPrev(), L = [];
+  if (M.gateMes > p && M.gateMes <= t) L.push(['proj', `Se midieron las líneas base pendientes (termina ${D.params.gate}).`, 'Medición']);
+  D.kpis.forEach(k => { const a = M.kpi[k.id][p].st, b = M.kpi[k.id][t].st; if (a !== b && a !== 'nd') L.push([b, `${k.id} pasó de ${ST[a].toLowerCase()} a ${ST[b].toLowerCase()}: ${fmtK(k, M.kpi[k.id][t].v)}.`, ST[b]]); });
+  D.acc.forEach(a => { const x = M.acc[a.id][p], y = M.acc[a.id][t]; if (x < 1 - 1e-9 && y >= 1 - 1e-9) L.push(['ok', `Se completó ${a.id}: ${a.n}.`, 'Completada']); else if (x <= 1e-9 && y > 1e-9) L.push(['acc', `Arrancó ${a.id}: ${a.n}.`, 'Inicio']); });
+  if (lvlName(M.mad[p].gen) !== lvlName(M.mad[t].gen)) L.push([M.mad[t].gen >= M.mad[p].gen ? 'ok' : 'crit', `La madurez pasó de “${lvlName(M.mad[p].gen)}” a “${lvlName(M.mad[t].gen)}”.`, 'Madurez']);
+  if (M.bsc[p].nivel !== M.bsc[t].nivel) L.push([M.bsc[t].total >= M.bsc[p].total ? 'ok' : 'crit', `El diagnóstico BSC pasó de ${M.bsc[p].nivel.toLowerCase()} a ${M.bsc[t].nivel.toLowerCase()}.`, 'Diagnóstico']);
+  return L;
+}
+function hitos(t) {
+  const n = Math.min(M.T, t + Math.max(S.ciclo, 3)), L = [];
+  D.acc.forEach(a => { const [s, e] = extAcc(M.acc[a.id]); if (s != null && s >= t && s < n && M.acc[a.id][t] <= 1e-9) L.push([s + 1, `Empieza ${a.id}: ${a.n}`, a.resp]); if (e != null && e > t && e <= n) L.push([e, `Debe terminar ${a.id}: ${a.n}`, a.resp]); });
+  for (let m = t + 1; m <= n; m++) { if (m % 6 === 0) L.push([m, 'Repetir el diagnóstico BSC (cada seis meses)', 'Gerencia']); const v = D.kpis.filter(k => k.h === m && !k.calc && (k.meta != null && k.meta !== '')); if (v.length) L.push([m, `Vence la meta de ${v.map(k => k.id).join(', ')}`, '']); }
+  return L.sort((a, b) => a[0] - b[0]).slice(0, 8);
+}
+
+V.resumen = () => {
+  const t = S.t, b = M.bud[t], bp = MP.bud[t], mad = M.mad[t], bs = M.bsc[t], c = conteo(t), cp = conteo(t, MP), nK = D.kpis.length;
+  const done = D.acc.filter(a => M.acc[a.id][t] >= 1 - 1e-9).length;
+  let lede;
+  if (t === 0) lede = `TECNIFICATE parte de un nivel <b>${bs.nivel.toLowerCase()}</b>: madurez digital de <b>${nf(mad.gen, 2)} sobre 5</b>, diagnóstico BSC de <b>${bs.total} sobre 400</b>, <b>${c.crit} de ${nK}</b> indicadores en rojo y <b>${c.nd}</b> que todavía no se miden.`;
+  else lede = `${t > M.hoy ? 'En el' : 'Al'} mes ${t} (${fecha(t, true)})${t > M.hoy ? `, con el escenario <b>${nombreEsc()}</b>,` : ''} la madurez ${t > M.hoy ? 'llegaría a' : 'es de'} <b>${nf(mad.gen, 2)} sobre 5</b> (${lvlName(mad.gen).toLowerCase()}), el diagnóstico BSC a <b>${bs.total} sobre 400</b> (${bs.nivel.toLowerCase()}) y <b>${c.ok} de ${nK}</b> indicadores ${t > M.hoy ? 'estarían' : 'están'} en normal. El plan ${t > M.hoy ? 'iría' : 'va'} en <b>${nf(M.plan[t])} %</b>, con US$ ${nf(b.eje)} ejecutados de ${nf(b.total)}.`;
+  const tiles = [
+    ['madurez', 'Madurez digital', `${nf(mad.gen, 2)}<small> / 5</small>`, `${lvlName(mad.gen)}${dPlan(mad.gen, MP.mad[t].gen, 2) || ` · meta ${nf(mad.meta, 2)}`}`],
+    ['madurez', 'Diagnóstico BSC', `${bs.total}<small> / 400</small>`, `${nf(bs.pct, 1)} % · ${bs.nivel}${dPlan(bs.total, MP.bsc[t].total, 0)}`],
+    ['scorecard', 'Indicadores en normal', `${c.ok}<small> / ${nK}</small>`, `${c.mod} ${c.mod === 1 ? 'moderado' : 'moderados'} · ${c.crit} ${c.crit === 1 ? 'crítico' : 'críticos'}${dPlan(c.ok, cp.ok, 0)}`],
+    ['scorecard', 'Índice de cumplimiento BSC', `${M.idx[t] == null ? '—' : nf(M.idx[t])}<small> %</small>`, `Ponderado por perspectiva${M.idx[t] != null && MP.idx[t] != null ? dPlan(M.idx[t], MP.idx[t], 0) : ''}`],
+    ['portafolio', 'Avance del plan', `${nf(M.plan[t])}<small> %</small>`, `${done} de ${D.acc.length} acciones completadas${dPlan(M.plan[t], MP.plan[t], 0)}`],
+    ['portafolio', 'Beneficio / costo', `${nf(b.bc, 2)}`, `${b.bcEst ? 'Estimado del PETI' : 'US$ ' + nf(b.ben) + ' sobre ' + nf(b.eje)}${b.bcEst ? '' : dPlan(b.bc, bp.bc, 2)}`]
+  ];
+  const al = alertas(t), ch = cambios(t), hi = hitos(t), xs = periodos();
+  const tray = lineas({
+    xs, y0: true, ymax: 100, h: NARROW ? 210 : 230, label: 'Trayectoria de los índices de gobierno',
+    fy: v => nf(v) + ' %',
+    series: [
+      { vals: M.mad.map(m => m.gen / 5 * 100), color: 'var(--accent)', w: 2.4, split: true, dots: xs.length <= 13 },
+      { vals: M.bsc.map(x => x.pct), color: 'var(--pP)', w: 2.2, split: true },
+      { vals: M.idx, color: 'var(--pC)', w: 2.2, split: true },
+      { vals: M.plan, color: 'var(--muted)', dash: '2 3', w: 1.6 }],
+    tip: x => `Mes ${x} · ${fecha(x)} — madurez ${nf(M.mad[x].gen, 2)}, BSC ${nf(M.bsc[x].pct)} %, índice ${M.idx[x] == null ? '—' : nf(M.idx[x]) + ' %'}, plan ${nf(M.plan[x])} %`
+  });
+  return vh('Resumen para la dirección', subCorte()) + `
+  <p class="lede" style="margin-bottom:16px">${lede}</p>
+  <div class="tiles" style="margin-bottom:14px">${tiles.map(x => `<button class="tile" data-a="go" data-v="${x[0]}"><span class="lbl">${x[1]}</span><span class="val">${x[2]}</span><span class="ft">${x[3]}</span></button>`).join('')}</div>
+  <div class="grid">
+    <section class="card c7"><div class="card-h"><div><h3>Alertas para la dirección</h3><p class="hint">Se recalculan con cada corte, escenario y dato editado.</p></div><span class="pill s-${al[0].s === 'info' ? 'acc' : al[0].s}">${(n => n + (n === 1 ? ' crítica' : ' críticas'))(al.filter(a => a.s === 'crit').length)} · ${al.filter(a => a.s === 'mod').length} de atención</span></div>
+      <div class="alerts">${al.map((a, i) => `<button class="al ${a.s}" data-a="alert" data-i="${i}"><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div><em>Ver</em></button>`).join('')}</div></section>
+    <section class="card c5"><div class="card-h"><div><h3>Salud por perspectiva</h3><p class="hint">Estado de los indicadores de cada perspectiva y su índice de cumplimiento.</p></div></div>
+      <div class="rows">${Object.keys(REF.persp).map(p => { const x = M.persp[t][p]; return `<div class="row3" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto"><span><i class="pdot" style="background:${PC[p]}"></i>${REF.persp[p]}</span>${stackBar(x)}<b>${x.idx == null ? '—' : nf(x.idx) + ' %'}</b></div>`; }).join('')}</div>
+      <div class="legend"><span><i style="background:var(--crit)"></i>Crítico</span><span><i style="background:var(--mod)"></i>Moderado</span><span><i style="background:var(--ok)"></i>Normal</span><span><i style="background:var(--nd);opacity:.45"></i>Sin medir o sin meta</span></div>
+      <h3 style="font-size:15px;margin:16px 0 4px">El problema en tres cifras</h3>
+      <div class="kpih">${['F1', 'C1', 'A1'].map(id => { const k = kById(id), o = M.kpi[id][t]; return `<div data-a="kpi" data-k="${id}" style="cursor:pointer"><small>${id === 'F1' ? 'Tiempo en reprocesos' : id === 'C1' ? 'Clientes que se van al año' : 'Sobrecosto por fuga de conocimiento'}</small><b style="color:${SC[o.st]}">${fmtK(k, o.v)}</b><small>meta ${metaTxt(k, o)}</small></div>`; }).join('')}</div>
+    </section>
+    <section class="card c12"><div class="card-h"><div><h3>Trayectoria del gobierno de TI</h3><p class="hint">Cuatro índices en la misma escala (0 a 100 %). Toque un punto para mover el corte.</p></div></div>
+      ${tray}<div class="legend"><span><i class="ln" style="border-color:var(--accent)"></i>Madurez digital</span><span><i class="ln" style="border-color:var(--pP)"></i>Diagnóstico BSC</span><span><i class="ln" style="border-color:var(--pC)"></i>Índice de cumplimiento</span><span><i class="ln ds" style="border-color:var(--muted)"></i>Avance del plan</span></div></section>
+    <section class="card c6"><h3>Qué cambió frente al ${CICLOS[S.ciclo][1]} anterior</h3><p class="hint">Del mes ${tPrev()} al mes ${t}.</p>
+      ${ch.length ? `<ul class="list">${ch.map(x => `<li><span>${esc(x[1])}</span>${pill(x[0], x[2])}</li>`).join('')}</ul>` : `<p class="empty">${t === 0 ? 'Este es el punto de partida. Mueva el corte o pulse reproducir para ver cómo evoluciona el plan.' : 'Sin cambios de estado en este período.'}</p>`}</section>
+    <section class="card c6"><h3>Próximos hitos</h3><p class="hint">Lo que debe pasar después de este corte.</p>
+      ${hi.length ? `<ul class="list">${hi.map(x => `<li><span><b class="num">Mes ${x[0]}</b> · ${esc(x[1])}</span><span class="mut xs">${esc(x[2])}</span></li>`).join('')}</ul>` : '<p class="empty">No quedan hitos en el horizonte del plan.</p>'}</section>
+  </div>`;
+};
+
+/* ---------- Scorecard ---------- */
+function kpiFiltrados() {
+  const q = S.fq.trim().toLowerCase();
+  return D.kpis.filter(k => (!S.fp || k.p === S.fp) && (!S.fs || M.kpi[k.id][S.t].st === S.fs || (S.fs === 'nd' && M.kpi[k.id][S.t].st === 'sm')) && (!q || (k.id + ' ' + k.obj + ' ' + k.ind + ' ' + k.resp).toLowerCase().includes(q)));
+}
+function tablaKpi() {
+  const xs = periodos(), ks = kpiFiltrados();
+  if (!ks.length) return '<p class="empty">Ningún indicador coincide con el filtro. Borre la búsqueda o cambie el estado.</p>';
+  if (NARROW) return ks.map(k => { const o = M.kpi[k.id][S.t], a = o.a == null ? null : clamp(o.a, 0, 1) * 100; return `<button class="krow ${k.id === S.kpiSel ? 'sel' : ''}" data-a="kpi" data-k="${k.id}"><span class="kr1"><span class="kobj"><i class="pdot" style="background:${PC[k.p]}"></i><span class="kid">${k.id}</span>${esc(k.obj)}</span>${pill(o.st)}</span><span class="kr2"><b>${fmtK(k, o.v)}</b><span class="mut">meta ${metaTxt(k, o).replace(/^Por/, 'por')}${o.sim ? (esRel(k) ? ' · var.' : ' · sim.') : ''}</span>${a == null ? '<span></span>' : `<span class="bar"><i style="width:${a}%;background:${SC[o.st]}"></i>${k.calc ? '' : `<u style="left:${o.e * 100}%"></u>`}</span>`}</span></button>`; }).join('');
+  return `<div class="scroll-x"><table class="t"><thead><tr><th>Objetivo e indicador</th><th class="hs">Responsable</th><th class="n hs">Línea base</th><th class="n">Al corte</th><th class="n">Meta</th><th style="min-width:110px">Avance</th><th>Estado</th><th class="hs">Tendencia</th></tr></thead><tbody>${ks.map(k => {
+    const o = M.kpi[k.id][S.t], a = o.a == null ? null : clamp(o.a, 0, 1) * 100;
+    return `<tr data-a="kpi" data-k="${k.id}" class="${k.id === S.kpiSel ? 'sel' : ''}"><td><span class="kobj"><i class="pdot" style="background:${PC[k.p]}"></i><span class="kid">${k.id}</span>${esc(k.obj)}</span><span class="kind">${esc(k.ind)}</span></td>
+      <td class="hs">${esc(k.resp)}</td><td class="n hs">${o.base == null ? '—' : fmtK(k, o.base)}</td><td class="n"><b>${fmtK(k, o.v)}</b>${o.sim ? (esRel(k) ? ' <span class="tag" data-tip="Se muestra como variación frente a la línea base, que se mide al terminar la acción de medición.">var.</span>' : ' <span class="tag" data-tip="Línea base de demostración: reemplácela con una medición real en Datos.">sim.</span>') : ''}${o.real ? ' <span class="tag" style="color:var(--ok)">real</span>' : ''}</td><td class="n">${metaTxt(k, o)}</td>
+      <td>${a == null ? '<span class="mut xs">—</span>' : `<span class="bar" data-tip="Avance ${nf(a)} % · esperado al corte ${nf(o.e * 100)} %"><i style="width:${a}%;background:${SC[o.st]}"></i>${k.calc ? '' : `<u style="left:${o.e * 100}%"></u>`}</span>`}</td>
+      <td>${pill(o.st)}</td><td class="hs">${spark(xs.map(t => M.kpi[k.id][t].v), xs.indexOf(xs.reduce((p, c) => Math.abs(c - S.t) < Math.abs(p - S.t) ? c : p)), PC[k.p])}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function detalleKpi() {
+  const k = kById(S.kpiSel) || D.kpis[0], ser = M.kpi[k.id], o = ser[S.t], op = ser[tPrev()];
+  let xs = periodos(); if (!xs.includes(S.t)) { xs.push(S.t); xs.sort((a, b) => a - b); }
+  if (S.win) { const lo = Math.max(0, S.t - S.win * S.ciclo); xs = xs.filter(t => t >= lo && t <= S.t); if (xs.length < 2) xs = [lo, Math.min(M.T, lo + S.ciclo)]; }
+  const base = (ser.find(x => x.base != null) || {}).base, metaF = (ser.find(x => x.meta != null) || {}).meta;
+  const glide = ser.map(x => (x.base == null || x.meta == null || k.calc) ? null : x.base + (x.meta - x.base) * x.e);
+  const series = [];
+  if (!k.calc) series.push({ vals: glide, color: 'var(--muted)', dash: '2 3', w: 1.4 });
+  if (MP !== M) series.push({ vals: MP.kpi[k.id].map(x => x.v), color: 'var(--muted)', w: 1.5, op: .7 });
+  series.push({ vals: ser.map(x => x.v), color: PC[k.p], w: 2.6, split: true, dots: true, marks: D.med.filter(m => m.k === k.id).map(m => +m.m) });
+  const ch = lineas({ xs, series, y0: S.y0, refs: metaF != null ? [{ v: metaF, color: 'var(--ok)', label: 'meta ' + fmtK(k, metaF) }] : [], fy: v => nf(v, k.dec > 0 || Math.abs((metaF ?? 1) - (base ?? 0)) < 5 ? 1 : 0), label: 'Tendencia de ' + k.ind, tip: x => { const p = ser[x]; return `Mes ${x} · ${fecha(x)}: ${fmtK(k, p.v)}${p.real ? ' (medición real)' : x > M.hoy ? ' (proy.)' : ''}${glide[x] != null ? ' · esperado ' + fmtK(k, glide[x]) : ''}`; } });
+  const dv = o.v != null && op.v != null ? o.v - op.v : null, up = REF.edges.filter(e => e[1] === k.id).map(e => e[0]), dn = REF.edges.filter(e => e[0] === k.id).map(e => e[1]);
+  return `<section class="card c8" id="kpi-det"><div class="card-h"><div><h3><i class="pdot" style="background:${PC[k.p]}"></i>${k.id} · ${esc(k.obj)}</h3><p class="hint">${esc(k.ind)}${esRel(k) ? ' (variación ' + esc(k.relTxt || '') + ')' : ''}</p></div>${pill(o.st)}</div>
+    <div class="kpih"><div><small>Valor al corte</small><b style="color:${SC[o.st]}">${fmtK(k, o.v)}</b></div><div><small>Meta${k.calc ? '' : ' a ' + k.h + ' meses'}</small><b>${metaTxt(k, o)}</b></div><div><small>Avance hacia la meta</small><b>${o.a == null ? '—' : nf(clamp(o.a, 0, 1.5) * 100) + ' %'}</b></div>${k.calc ? '' : `<div><small>Esperado al corte</small><b>${nf(o.e * 100)} %</b></div>`}<div><small>Variación del ${CICLOS[S.ciclo][1]}</small><b>${dv == null ? '—' : sg(dv, Math.max(1, k.dec || 0))}</b></div></div>
+    <div class="ctl noprint"><label>Ventana</label><span class="seg">${[[0, 'Todo el horizonte'], [6, '6 períodos'], [12, '12 períodos']].map(w => `<button data-a="win" data-w="${w[0]}" aria-pressed="${S.win === w[0]}">${w[1]}</button>`).join('')}</span><label>Escala Y</label><span class="seg"><button data-a="y0" data-y="0" aria-pressed="${!S.y0}">Ajustada</button><button data-a="y0" data-y="1" aria-pressed="${S.y0}">Desde cero</button></span></div>
+    ${ch}<div class="legend"><span><i class="ln" style="border-color:${PC[k.p]}"></i>Valor hasta el corte</span><span><i class="ln ds" style="border-color:${PC[k.p]}"></i>Proyección posterior</span>${k.calc ? '' : '<span><i class="ln ds" style="border-color:var(--muted)"></i>Avance esperado</span>'}${MP !== M ? '<span><i class="ln" style="border-color:var(--muted)"></i>Escenario Plan</span>' : ''}<span><i class="ln ds" style="border-color:var(--ok)"></i>Meta</span></div>
+    ${k.note ? `<p class="sm mut" style="margin:10px 0 0">${esc(k.note)}</p>` : ''}</section>
+  <section class="card c4"><h3>Ficha del indicador</h3><p class="hint">Definición operativa del mapa estratégico.</p>
+    <dl class="ficha"><dt>Fórmula</dt><dd>${esc(k.f)}</dd><dt>Frecuencia</dt><dd>${esc(k.fr)}</dd><dt>Fuente</dt><dd>${esc(k.src)}</dd><dt>Responsable</dt><dd>${esc(k.resp)}</dd><dt>Iniciativa</dt><dd>${esc(k.ini)}</dd><dt>Causa crítica</dt><dd>${esc(k.causa)}</dd></dl>
+    <h3 style="font-size:15px;margin:16px 0 8px">Qué lo mueve</h3>
+    ${k.calc ? '<p class="sm mut" style="margin:0">Se calcula con los beneficios y costos de los tres proyectos del PETI al corte.</p>' : k.drv.length ? `<div class="rows">${k.drv.map(d => { const a = aById(d[0]); if (!a) return ''; const p = M.acc[a.id][S.t] * 100; return barRow(`<b>${a.id}</b> ${esc(a.n)}`, p, 100, nf(p) + ' %', FC[a.fase], null, `Peso ${d[1]} %. ${a.resp}. Meses ${a.s} a ${a.e}.`, true); }).join('')}</div>` : '<p class="sm" style="margin:0;color:var(--mod)">Sin acción asignada en el plan. Solo avanza por los objetivos que lo alimentan en el mapa.</p>'}
+    ${up.length || dn.length ? `<p class="sm" style="margin:12px 0 0">${up.length ? 'Recibe de ' + up.map(u => `<button class="tog" data-a="kpi" data-k="${u}" aria-pressed="true">${u}</button>`).join(' ') : ''} ${dn.length ? ' Impulsa a ' + dn.map(u => `<button class="tog" data-a="kpi" data-k="${u}" aria-pressed="true">${u}</button>`).join(' ') : ''}</p>` : ''}</section>`;
+}
+function mapaSvg() {
+  const W = 1000, lanes = ['F', 'C', 'P', 'A'], LH = 128, GAP = 30, x0 = 44, pos = {};
+  let g = `<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(--muted)"/></marker><marker id="arh" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(--ink)"/></marker></defs>`;
+  lanes.forEach((p, li) => {
+    const ks = D.kpis.filter(k => k.p === p), y = 8 + li * (LH + GAP), gap = 12, w = (W - x0 - 6 - gap * (ks.length - 1)) / ks.length;
+    g += `<rect x="0" y="${y}" width="${W}" height="${LH}" rx="10" style="fill:${PC[p]};opacity:.09"/><rect x="0" y="${y}" width="30" height="${LH}" rx="8" style="fill:${PC[p]}"/><text transform="translate(19 ${y + LH / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--surface)">${REF.persp[p].split(' ')[0]}</text>`;
+    ks.forEach((k, i) => { pos[k.id] = { x: x0 + i * (w + gap), y: y + 9, w, h: LH - 18 }; });
+  });
+  const sel = S.kpiSel, rel = new Set([sel]); let ch = true;
+  const upS = new Set([sel]), dnS = new Set([sel]);
+  while (ch) { ch = false; REF.edges.forEach(e => { if (upS.has(e[1]) && !upS.has(e[0])) { upS.add(e[0]); ch = true; } if (dnS.has(e[0]) && !dnS.has(e[1])) { dnS.add(e[1]); ch = true; } }); }
+  upS.forEach(x => rel.add(x)); dnS.forEach(x => rel.add(x));
+  const outN = {}, inN = {};
+  REF.edges.forEach(e => { const a = pos[e[0]], b = pos[e[1]]; if (!a || !b) return; const hl = (upS.has(e[0]) && upS.has(e[1])) || (dnS.has(e[0]) && dnS.has(e[1])); outN[e[0]] = (outN[e[0]] || 0) + 1; inN[e[1]] = (inN[e[1]] || 0) + 1; const x1 = a.x + a.w / 2 + (outN[e[0]] - 1) * 14 - 7 * ((REF.edges.filter(z => z[0] === e[0]).length) - 1), x2 = b.x + b.w / 2 + (inN[e[1]] - 1) * 14 - 7 * ((REF.edges.filter(z => z[1] === e[1]).length) - 1), y1 = a.y - 1, y2 = b.y + b.h + 3, my = (y1 + y2) / 2 + (inN[e[1]] - 1) * 5; g += `<path d="M${x1} ${y1}V${my}H${x2}V${y2}" style="fill:none;stroke:${hl ? 'var(--ink)' : 'var(--muted)'};stroke-width:${hl ? 2.2 : 1.2};opacity:${hl ? 1 : .55}" marker-end="url(#${hl ? 'arh' : 'ar'})"/>`; });
+  D.kpis.forEach(k => {
+    const b = pos[k.id], o = M.kpi[k.id][S.t], on = rel.has(k.id), nch = Math.max(12, Math.floor((b.w - 18) / 7.3)), ls = wrap(k.obj, nch).slice(0, 3);
+    g += `<g data-a="kpi" data-k="${k.id}" style="cursor:pointer;opacity:${on ? 1 : .62}" data-tip="${esc(k.obj + ' — ' + k.ind + ': ' + fmtK(k, o.v) + ' (' + ST[o.st] + ')')}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="9" style="fill:var(--surface);stroke:${k.id === sel ? 'var(--ink)' : 'var(--rule)'};stroke-width:${k.id === sel ? 2.4 : 1}"/><rect x="${b.x}" y="${b.y}" width="${b.w}" height="5" rx="2.5" style="fill:${SC[o.st]}"/>
+      <text x="${b.x + 10}" y="${b.y + 26}" font-size="15" font-weight="750" style="fill:${PC[k.p]};font-family:var(--display)">${k.id}</text><circle cx="${b.x + b.w - 15}" cy="${b.y + 21}" r="6" style="fill:${SC[o.st]}"/>
+      ${ls.map((l, i) => `<text x="${b.x + 10}" y="${b.y + 45 + i * 16}" font-size="13" font-weight="600">${esc(l)}${i === 2 && wrap(k.obj, nch).length > 3 ? '…' : ''}</text>`).join('')}
+      <text x="${b.x + 10}" y="${b.y + b.h - 10}" font-size="14.5" font-weight="750" style="font-family:var(--display)">${fmtK(k, o.v)}<tspan class="m" font-weight="500" font-size="12.5"> → ${metaTxt(k, o)}</tspan></text></g>`;
+  });
+  return `<div class="scroll-x"><svg class="ch" viewBox="0 0 ${W} ${4 * LH + 3 * GAP + 16}" style="min-width:780px" role="img" aria-label="Mapa estratégico de TI">${g}</svg></div>`;
+}
+function pesoOut() {
+  const t = S.t;
+  return `<div class="kpih" style="margin-top:0"><div><small>Índice de cumplimiento BSC</small><b>${M.idx[t] == null ? '—' : nf(M.idx[t], 1) + ' %'}</b></div><div><small>Con pesos iguales</small><b>${(() => { const v = Object.keys(REF.persp).map(p => M.persp[t][p].idx).filter(x => x != null); return v.length ? nf(mean(v), 1) + ' %' : '—'; })()}</b></div></div>
+  <div class="rows">${Object.keys(REF.persp).map(p => { const x = M.persp[t][p]; return barRow(`<i class="pdot" style="background:${PC[p]}"></i>${REF.persp[p]}`, x.idx || 0, 100, x.idx == null ? '—' : nf(x.idx) + ' %', PC[p], null, '', true); }).join('')}</div>`;
+}
+V.scorecard = () => {
+  const c = conteo(S.t);
+  return vh('Scorecard del BSC de TI', subCorte() + ' El semáforo compara el avance de cada indicador con ' + (D.params.lente === 'final' ? 'su meta final.' : 'el esperado a esta fecha.')) + `
+  <div class="grid">
+    <section class="card c12"><div class="filters noprint"><input type="search" placeholder="Buscar indicador, objetivo o responsable" value="${esc(S.fq)}" data-i="fq" aria-label="Buscar indicador">
+      <select data-c="fp" aria-label="Perspectiva"><option value="">Todas las perspectivas</option>${Object.keys(REF.persp).map(p => `<option value="${p}" ${S.fp === p ? 'selected' : ''}>${REF.persp[p]}</option>`).join('')}</select>
+      <select data-c="fs" aria-label="Estado"><option value="">Todos los estados</option>${['crit', 'mod', 'ok', 'nd'].map(s => `<option value="${s}" ${S.fs === s ? 'selected' : ''}>${s === 'nd' ? 'Por medir o sin meta' : ST[s]} (${s === 'nd' ? c.nd + c.sm : c[s]})</option>`).join('')}</select></div>
+      <div id="kpi-tabla">${tablaKpi()}</div></section>
+    ${detalleKpi()}
+    <section class="card c12"><div class="card-h"><div><h3>Mapa estratégico</h3><p class="hint">El color es el estado al corte. Toque un objetivo para ver su cadena de causa y efecto.</p></div></div>${mapaSvg()}</section>
+    <section class="card c12"><h3>Peso de cada perspectiva</h3><p class="hint">Mueva los pesos y el índice de cumplimiento se recalcula.</p>
+      <div class="grid"><div class="c6" style="min-width:0;display:grid;gap:8px;align-content:start">${Object.keys(REF.persp).map(p => `<div class="sl"><label><span><i class="pdot" style="background:${PC[p]}"></i>${REF.persp[p]}</span><b id="pv-${p}">${D.pesos[p]}</b></label><input type="range" min="0" max="50" step="5" value="${D.pesos[p]}" data-i="peso" data-k="${p}" aria-label="Peso de ${REF.persp[p]}"></div>`).join('')}</div>
+      <div class="c6" style="min-width:0" id="pesoOut">${pesoOut()}</div></div></section>
+  </div>`;
+};
+
+/* ===== Vistas: Madurez, Portafolio, Riesgos, Contexto ===== */
+const heatC = v => v <= 2 ? ['#B42318', '#fff'] : v <= 4 ? ['#D9822B', '#fff'] : v <= 6 ? ['#E3B341', '#14213A'] : ['#2E9E6A', '#fff'];
+const nivC = l => l < 1.5 ? 'var(--crit)' : l < 2.5 ? 'var(--mod)' : l < 3.5 ? 'var(--proj)' : 'var(--ok)';
+function stepper(path, v, min, max, lab) { return `<span class="step" role="group" aria-label="${esc(lab)}"><button data-a="stp" data-p="${path}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Bajar ${esc(lab)}">−</button><b>${v}</b><button data-a="stp" data-p="${path}" data-d="1" data-min="${min}" data-max="${max}" aria-label="Subir ${esc(lab)}">+</button></span>`; }
+
+function madModelo() {
+  const t = S.t, m = M.mad[t], m0 = M.mad[0], dn = M.dims.map(d => d.replace('Gobierno y servicios de TI', 'Gobierno y servicios').replace('Servicios digitales y clientes', 'Servicios y clientes').replace('Medición del desempeño', 'Medición'));
+  const c = D.crit.find(x => x.id === S.critSel) || D.crit[0], lc = M.crit[c.id][t];
+  const gen = `<section class="card"><div class="card-h"><div><h3>Nivel general de madurez</h3><p class="hint">Promedio de los 17 criterios, escala de 0 a 5.</p></div>${pill('acc', lvlName(m.gen))}</div>
+      <div class="kpih"><div><small>Al corte</small><b style="font-size:30px">${nf(m.gen, 2)}</b></div><div><small>Línea base</small><b>${nf(m0.gen, 2)}</b></div><div><small>Meta a 36 meses</small><b>${nf(m.meta, 2)}</b></div><div><small>Brecha</small><b>${nf(Math.max(0, m.meta - m.gen), 2)}</b></div></div>
+      <div class="ruler"><div class="rl"></div>${[0, 1, 2, 3, 4, 5].map(i => `<span class="tk" style="left:${i * 20}%">${i}</span>`).join('')}<div class="mk g" style="left:${m0.gen * 20}%"><span>base</span></div><div class="mk g" style="left:${m.meta * 20}%"><span>meta</span></div><div class="mk" style="left:${m.gen * 20}%"><span>${nf(m.gen, 2)}</span></div></div>
+      <p class="sm mut" style="margin:18px 0 6px">${esc(REF.lvlDesc[clamp(Math.round(m.gen), 0, 5)])}</p>
+      ${radar(dn, [{ vals: m.dimsMeta, color: 'var(--muted)', dash: true, fill: 0 }, { vals: m0.dims, color: 'var(--muted)', fill: .12, fmt: v => 'base ' + nf(v, 1) }, { vals: m.dims, color: 'var(--accent)', fmt: v => nf(v, 1) }], 5, NARROW ? 250 : 290)}
+      <div class="legend"><span><i style="background:var(--accent)"></i>Al corte</span><span><i style="background:var(--muted);opacity:.5"></i>Línea base</span><span><i class="ln ds" style="border-color:var(--muted)"></i>Meta</span></div></section>`;
+  const det = `<section class="card" id="crit-det"><div class="card-h"><div><h3>${c.id} · ${esc(c.n)}</h3><p class="hint">${esc(c.dim)} · principio ISO/IEC 38500: ${REF.iso[c.iso][0]}</p></div>${pill('acc', lvlName(lc) + ' al corte')}</div>
+      <p class="sm" style="margin:0 0 10px">${esc(c.ev)}</p>
+        <div class="ctl"><label>Nivel actual</label>${stepper('crit.' + D.crit.indexOf(c) + '.a', c.a, 0, 5, 'nivel actual')}<label>Meta</label>${stepper('crit.' + D.crit.indexOf(c) + '.m', c.m, 0, 5, 'meta')}<label>Riesgo</label>${stepper('crit.' + D.crit.indexOf(c) + '.r', c.r, 1, 3, 'riesgo')}</div>
+        <p class="xs mut" style="margin:6px 0 0">Los cambios se guardan y recalculan la madurez, las brechas, la cadena de valor y los principios ISO.</p>
+      <h3 style="font-size:14px;margin:14px 0 8px">Acciones que lo suben${c.sup ? ' <span class="tag" data-tip="El plan del equipo no le asigna acción propia; el vínculo es un supuesto del tablero y se puede cambiar en Datos.">supuesto</span>' : ''}</h3>
+        ${c.drv.length ? `<div class="rows">${c.drv.map(id => { const a = aById(id); if (!a) return ''; const p = M.acc[id][t] * 100; return barRow(`<b>${id}</b> ${esc(a.n)}`, p, 100, nf(p) + ' %', FC[a.fase], null, `${a.resp}. Meses ${a.s} a ${a.e}.`, true); }).join('')}</div>` : '<p class="empty">Sin acción vinculada: el nivel no cambia con el plan.</p>'}</section>`;
+  const tab = `<section class="card c7"><div class="card-h"><div><h3>Los 17 criterios</h3><p class="hint">La barra va de la línea base al nivel del corte; la marca es la meta. Toque un criterio para ajustarlo.</p></div></div>
+      <div class="scroll-x"><table class="t"><thead><tr><th>Criterio</th><th style="min-width:120px">Nivel (0 a 5)</th><th class="n">Corte</th><th class="n hs">Brecha</th><th class="n hs">Prioridad</th></tr></thead><tbody>${D.crit.map(x => {
+    const l = M.crit[x.id][t], br = Math.max(0, x.m - l);
+    return `<tr data-a="crit" data-k="${x.id}" class="${x.id === c.id ? 'sel' : ''}"><td><span class="kobj"><span class="kid">${x.id}</span>${esc(x.n)}</span><span class="kind">${esc(x.dim)}</span></td><td><span class="bar" data-tip="Base ${x.a} · corte ${nf(l, 1)} · meta ${x.m}"><i style="left:${x.a * 20}%;width:${Math.max(1.5, (l - x.a) * 20)}%;background:${nivC(l)}"></i><u style="left:${x.m * 20}%"></u></span></td><td class="n"><b>${nf(l, 1)}</b></td><td class="n hs">${nf(br, 1)}</td><td class="n hs">${nf(br * x.r, 1)}</td></tr>`;
+  }).join('')}</tbody></table></div></section>`;
+  return NARROW ? gen.replace('class="card"', 'class="card c12"') + tab + det.replace('class="card"', 'class="card c12"') : `<div class="c5 col">${gen}${det}</div>${tab}`;
+}
+function evalIdx(t) { const evs = D.evals.map((e, i) => [e, i]).sort((a, b) => a[0].mes - b[0].mes), p = evs.filter(x => x[0].mes <= t); return (p.length ? p[p.length - 1] : evs[0])[1]; }
+function madBsc() {
+  const t = S.t, bs = M.bsc[t], b0 = D.evals.slice().sort((a, b) => a.mes - b.mes)[0], ei = evalIdx(t), ev = D.evals[ei], i = clamp(S.itemSel, 0, 39), e = Math.floor(i / 10), it = REF.bscEl[e].items[i % 10];
+  const els0 = [0, 1, 2, 3].map(k => b0.s.slice(k * 10, k * 10 + 10).reduce((a, b) => a + +b, 0));
+  const ult = Math.max(...D.evals.map(x => x.mes));
+  return `<section class="card c8"><div class="card-h"><div><h3>Los 40 enunciados del diagnóstico</h3><p class="hint">${bs.real ? `${esc(ev.n)}, registrada en el mes ${ev.mes}.` : `Proyección al mes ${t} a partir de ${esc(ev.n)}.`} Toque una celda para ver el enunciado.</p></div>${pill(bs.pct < 41 ? 'crit' : bs.pct < 61 ? 'mod' : 'ok', `${bs.total} / 400 · ${bs.nivel}`)}</div>
+      <div class="scroll-x"><div class="heat"><span></span>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<span class="hn">${n}</span>`).join('')}<span class="hn">Total</span>
+      ${REF.bscEl.map((el, k) => `<span class="hl">${esc(el.n)}</span>${bs.items.slice(k * 10, k * 10 + 10).map((v, j) => { const c = heatC(v), n = k * 10 + j; return `<button data-a="item" data-i="${n}" class="${n === i ? 'sel' : ''}" style="background:${c[0]};color:${c[1]}" data-tip="${esc(el.items[j].t)}: ${v} de 10" aria-label="Enunciado ${n + 1}: ${v} de 10">${v}</button>`; }).join('')}<span class="ht">${bs.els[k]}</span>`).join('')}</div></div>
+      <div class="legend"><span><i style="background:#B42318"></i>0 a 2</span><span><i style="background:#D9822B"></i>3 a 4</span><span><i style="background:#E3B341"></i>5 a 6</span><span><i style="background:#2E9E6A"></i>7 a 10</span></div>
+      <div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:12px"><h3 style="font-size:15px">Enunciado ${i + 1} · ${esc(it.t)}</h3><p class="sm mut" style="margin:4px 0 8px">${esc(it.q)}</p>
+        <div class="ctl"><label>Puntaje en ${esc(ev.n)}</label>${stepper('evals.' + ei + '.s.' + i, ev.s[i], 0, 10, 'puntaje')}${bs.real ? '' : `<span class="pill s-proj">Proyectado al corte: ${bs.items[i]}</span>`}</div>
+        <p class="sm" style="margin:6px 0 0"><b>Por qué:</b> ${esc(it.j)} <b>Qué hacer:</b> ${esc(it.acc)}</p></div></section>
+    <section class="card c4"><h3>Resultado por elemento</h3><p class="hint">Crítico hasta 40, en desarrollo hasta 60, adecuado hasta 80, excelencia desde 81.</p>
+      ${radar(['Enfoque', 'Traslado al BSC', 'Sincronización', 'Cultura de ejecución'], [{ vals: els0, color: 'var(--muted)', fill: .12, fmt: v => 'línea base ' + v }, { vals: bs.els, color: 'var(--accent)', fmt: v => v + ' de 100' }], 100, 230)}
+      <div class="rows" style="margin-top:8px">${REF.bscEl.map((el, k) => barRow(esc(el.n), bs.els[k], 100, bs.els[k] + '', bs.els[k] < 41 ? 'var(--crit)' : bs.els[k] < 61 ? 'var(--mod)' : 'var(--ok)', els0[k], `${nivelBsc(bs.els[k])}. Línea base: ${els0[k]}.`, true)).join('')}</div>
+      <h3 style="font-size:15px;margin:16px 0 6px">Evaluaciones registradas</h3>
+      <ul class="list">${D.evals.map((x, k) => `<li><span><b>${esc(x.n)}</b> · mes ${x.mes} · ${x.s.reduce((a, b) => a + +b, 0)} / 400</span>${k > 0 ? `<button class="btn ghost" data-a="evalDel" data-i="${k}">Quitar</button>` : '<span class="mut xs">línea base</span>'}</li>`).join('')}</ul>
+      <button class="btn" style="margin-top:8px" data-a="evalAdd" ${t <= ult ? 'disabled' : ''}>Registrar evaluación en el mes ${t}</button>
+      <p class="xs mut" style="margin:6px 0 0">${t <= ult ? 'Mueva el corte a un mes posterior a la última evaluación para registrar otra.' : 'Parte de los valores proyectados; después puede ajustar cada enunciado.'}</p></section>`;
+}
+function madIso() {
+  const t = S.t, ks = Object.keys(REF.iso), val = (p, f) => { const cs = D.crit.filter(c => c.iso === p); return cs.length ? mean(cs.map(f)) / 5 * 100 : 0; };
+  const v = ks.map(p => val(p, c => M.crit[c.id][t])), v0 = ks.map(p => val(p, c => +c.a)), col = x => x < 50 ? 'var(--crit)' : x < 70 ? 'var(--mod)' : 'var(--ok)';
+  return `<section class="card c4"><h3>Los seis principios</h3><p class="hint">Nivel promedio de los criterios de cada principio, sobre 100.</p>
+      ${radar(ks.map(p => REF.iso[p][0]), [{ vals: v0, color: 'var(--muted)', fill: .12, fmt: x => 'línea base ' + nf(x) + ' %' }, { vals: v, color: 'var(--accent)', fmt: x => nf(x) + ' %' }], 100, 240)}
+      <div class="legend"><span><i style="background:var(--accent)"></i>Al corte</span><span><i style="background:var(--muted);opacity:.5"></i>Línea base</span></div>
+      <p class="note" style="margin:12px 0 0">Es una lectura derivada: cada criterio del modelo de madurez se asigna a un principio de ISO/IEC 38500. La asignación se cambia en Datos, pestaña Madurez.</p></section>
+    <section class="card c8"><div class="card-h"><div><h3>Lectura por principio de ISO/IEC 38500</h3><p class="hint">Promedio general: ${nf(mean(v))} % al corte, ${nf(mean(v0))} % en la línea base.</p></div></div>
+    <div class="prin">${ks.map((p, i) => { const cs = D.crit.filter(c => c.iso === p); return `<div><b>${REF.iso[p][0]}</b><b class="num" style="color:${cs.length ? col(v[i]) : 'var(--nd)'}">${cs.length ? nf(v[i]) + ' %' : '—'}</b><span class="bar" data-tip="Línea base ${nf(v0[i])} %"><i style="width:${v[i]}%;background:${col(v[i])}"></i><u style="left:${v0[i]}%"></u></span><p class="xs mut" style="margin:8px 0 6px">${REF.iso[p][1]}</p><p class="xs" style="margin:0">${cs.map(c => `<span data-tip="${esc(c.n)}">${c.id} <b>${nf(M.crit[c.id][t], 1)}</b></span>`).join(' · ') || 'Sin criterios asignados'}</p></div>`; }).join('')}</div>
+    <div class="legend"><span><i style="background:var(--crit)"></i>Menos de 50 %</span><span><i style="background:var(--mod)"></i>50 a 69 %</span><span><i style="background:var(--ok)"></i>70 % o más</span><span>La marca vertical es la línea base.</span></div></section>`;
+}
+function madCeipa() {
+  const acts = REF.ceipaActs.filter(a => (!S.ceUrg || a[3] === S.ceUrg) && (!S.ceDim || a[0] === S.ceDim)), U = ['', 'Baja', 'Media', 'Alta'], UC = ['', 'ok', 'mod', 'crit'];
+  return `<section class="card c5"><div class="card-h"><div><h3>Resultado de la herramienta CEIPA</h3><p class="hint">Medición externa del 4 de noviembre de 2026. Es una foto fija: no cambia con el corte.</p></div>${pill('mod', 'Nivel básico')}</div>
+      <div class="rows">${REF.ceipaDims.map(d => barRow(`<b>${esc(d[0])}</b>`, d[1], 5, d[1] + ' · ' + REF.ceipaLvl[d[1]], nivC(d[1] - .5), null, '', true)).join('')}</div>
+      <h3 style="font-size:15px;margin:16px 0 8px">Las 11 subdimensiones</h3>
+      <div class="rows">${REF.ceipaSubs.map(s => barRow(esc(s[1]), s[2], 5, s[2] + '', nivC(s[2] - .5), null, s[0] + ' · ' + REF.ceipaLvl[s[2]], true)).join('')}</div></section>
+    <section class="card c7"><div class="card-h"><div><h3>Hoja de ruta CEIPA</h3><p class="hint">${acts.length} de ${REF.ceipaActs.length} acciones recomendadas.</p></div></div>
+      <div class="ctl"><span class="seg">${[[0, 'Todas'], [3, 'Alta urgencia'], [2, 'Media'], [1, 'Baja']].map(u => `<button data-a="ceUrg" data-u="${u[0]}" aria-pressed="${S.ceUrg === u[0]}">${u[1]}</button>`).join('')}</span><select class="inp" data-c="ceDim" aria-label="Dimensión"><option value="">Todas las dimensiones</option>${REF.ceipaDims.map(d => `<option ${S.ceDim === d[0] ? 'selected' : ''}>${esc(d[0])}</option>`).join('')}</select></div>
+      <ul class="list" style="max-height:520px;overflow:auto">${acts.map(a => `<li><span><b>${esc(a[4])}</b><br><span class="mut xs">${esc(a[1])} · ${esc(a[2])}</span></span>${pill(UC[a[3]], U[a[3]])}</li>`).join('') || '<li class="empty">Ninguna acción con ese filtro.</li>'}</ul></section>`;
+}
+V.madurez = () => vh('Madurez y diagnóstico', subCorte(), `<span class="seg wrapy noprint">${[['modelo', 'Modelo de 17 criterios'], ['bsc', 'Diagnóstico BSC'], ['iso', 'ISO/IEC 38500'], ['ceipa', 'CEIPA']].map(x => `<button data-a="madTab" data-k="${x[0]}" aria-pressed="${S.madTab === x[0]}">${x[1]}</button>`).join('')}</span>`) + `<div class="grid">${({ modelo: madModelo, bsc: madBsc, iso: madIso, ceipa: madCeipa }[S.madTab] || madModelo)()}</div>`;
+
+/* ---------- Portafolio ---------- */
+function casScores() { return D.proy.map(p => ({ p, s: D.objs.reduce((a, o, j) => a + (+o.w || 0) * (+p.imp[j] || 0), 0) })).sort((a, b) => b.s - a.s); }
+function casOut() {
+  const r = casScores(), mx = Math.max(...r.map(x => x.s), 1), ord = r.map(x => x.p.id).join(), base = D.proy.map(p => p.id).join();
+  return `<div class="rows">${r.map((x, i) => barRow(`<b>${i + 1}.</b> ${esc(x.p.sh)}`, x.s, mx, nf(x.s), 'var(--accent)', null, D.objs.map((o, j) => `${o.sh} ${o.w}×${x.p.imp[j]}`).join(' + '))).join('')}</div>
+  <p class="sm" style="margin:10px 0 0;color:${ord === base ? 'var(--muted)' : 'var(--mod)'}">${ord === base ? 'El orden coincide con el del PETI: comunicación, ERP y CRM.' : 'Con estos pesos el orden de prioridad cambia frente al PETI: ' + r.map(x => x.p.sh).join(', ') + '.'}</p>`;
+}
+function gantt() {
+  const T = M.T, lw = 330, W = 1120, cw = (W - lw - 14) / T, rh = 27, top = 26, H = top + D.acc.length * rh + 6; let g = '';
+  for (let m = 0; m <= T; m += 6) g += `<line x1="${lw + m * cw}" y1="${top - 6}" x2="${lw + m * cw}" y2="${H}" style="stroke:var(--rule)"/><text x="${lw + m * cw}" y="${top - 10}" text-anchor="middle" font-size="10.5" class="m">${m}</text>`;
+  D.acc.forEach((a, i) => {
+    const y = top + i * rh, ser = M.acc[a.id], p = ser[S.t], [s, e] = extAcc(ser), st = estadoAcc(M, a, S.t), lab = a.id + ' ' + a.n;
+    g += `<text x="${lw - 10}" y="${y + 17}" text-anchor="end" font-size="11.5">${esc(lab.length > 50 ? lab.slice(0, 49) + '…' : lab)}</text><rect x="${lw + (a.s - 1) * cw}" y="${y + 4}" width="${(a.e - a.s + 1) * cw}" height="${rh - 8}" rx="5" style="fill:none;stroke:var(--muted);stroke-dasharray:3 3;opacity:.7"/>`;
+    if (s == null) g += `<text x="${lw + (a.s - 1) * cw + 6}" y="${y + 17}" font-size="11" class="m">sin financiar en este escenario</text>`;
+    else { const e2 = e == null ? T : e, w = Math.max(3, (e2 - s) * cw); g += `<rect x="${lw + s * cw}" y="${y + 7}" width="${w}" height="${rh - 14}" rx="4" style="fill:${FC[a.fase]};opacity:.38"/><rect x="${lw + s * cw}" y="${y + 7}" width="${w * p}" height="${rh - 14}" rx="4" style="fill:${FC[a.fase]}"/>${e == null ? `<text x="${lw + T * cw - 4}" y="${y + 17}" text-anchor="end" font-size="10.5" style="fill:var(--crit)">no termina</text>` : ''}`; }
+    g += `<rect x="0" y="${y}" width="${W}" height="${rh}" style="fill:transparent" data-tip="${esc(`${a.id} · ${a.n}. Fase ${a.fase} (${REF.fases[a.fase]}). ${a.resp}. Plan: meses ${a.s} a ${a.e}. Avance al corte: ${nf(p * 100)} % · ${st[1]}.`)}"/>`;
+  });
+  g += `<line x1="${lw + S.t * cw}" y1="${top - 8}" x2="${lw + S.t * cw}" y2="${H}" style="stroke:var(--ink);stroke-width:2"/>`;
+  return `<div class="scroll-x"><svg class="ch" viewBox="0 0 ${W} ${H}" style="min-width:820px" role="img" aria-label="Cronograma del plan de acción">${g}</svg></div>`;
+}
+V.portafolio = () => {
+  const t = S.t, b = M.bud[t], xs = periodos(), dv = b.esp > 0 ? (b.eje - b.esp) / b.esp * 100 : 0, est = D.acc.map(a => estadoAcc(M, a, t)[0]), n = s => est.filter(x => x === s).length;
+  return vh('Portafolio e inversión', subCorte()) + `
+  <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">
+    <div class="tile"><span class="lbl">Presupuesto del PETI</span><span class="val"><small>US$ </small>${nf(b.total)}</span><span class="ft">3 proyectos en 36 meses</span></div>
+    <div class="tile"><span class="lbl">Esperado al corte</span><span class="val"><small>US$ </small>${nf(b.esp)}</span><span class="ft">${nf(b.esp / b.total * 100)} % según cronograma</span></div>
+    <div class="tile"><span class="lbl">Ejecutado al corte</span><span class="val" style="color:${Math.abs(dv) > 25 ? 'var(--crit)' : Math.abs(dv) > 10 ? 'var(--mod)' : 'inherit'}"><small>US$ </small>${nf(b.eje)}</span><span class="ft">${b.esp > 0 ? sg(dv, 1) + ' % frente a lo esperado' : 'Aún no empieza la ejecución'}</span></div>
+    <div class="tile"><span class="lbl">Beneficio acumulado</span><span class="val"><small>US$ </small>${nf(b.ben)}</span><span class="ft">de ${nf(b.benTotal)} estimados</span></div>
+    <div class="tile"><span class="lbl">Beneficio / costo</span><span class="val" style="color:${b.bcEst ? 'inherit' : b.bc < 1 ? 'var(--crit)' : b.bc < 1.285 ? 'var(--mod)' : 'var(--ok)'}">${nf(b.bc, 2)}</span><span class="ft">${b.bcEst ? 'Estimado del PETI' : 'Meta: sostener 1,29'}</span></div>
+  </div>
+  <div class="grid">
+    <section class="card c7"><div class="card-h"><div><h3>Inversión y beneficio acumulados</h3><p class="hint">En dólares, por los tres proyectos priorizados del PETI.</p></div></div>
+      ${lineas({ xs, y0: true, h: NARROW ? 200 : 220, fy: v => nf(v), series: [{ vals: M.bud.map(x => x.esp), color: 'var(--muted)', dash: '2 3', w: 1.5 }, { vals: M.bud.map(x => x.eje), color: 'var(--accent)', w: 2.4, split: true }, { vals: M.bud.map(x => x.ben), color: 'var(--ok)', w: 2.4, split: true }], tip: x => `Mes ${x}: esperado US$ ${nf(M.bud[x].esp)}, ejecutado US$ ${nf(M.bud[x].eje)}, beneficio US$ ${nf(M.bud[x].ben)}`, label: 'Inversión y beneficio acumulados' })}
+      <div class="legend"><span><i class="ln ds" style="border-color:var(--muted)"></i>Costo esperado</span><span><i class="ln" style="border-color:var(--accent)"></i>Costo ejecutado</span><span><i class="ln" style="border-color:var(--ok)"></i>Beneficio</span></div>
+      <div class="scroll-x" style="margin-top:12px"><table class="t"><thead><tr><th>Proyecto</th><th class="n">Costo</th><th class="n">Beneficio</th><th class="n">B/C</th><th class="n hs">Meses</th><th style="min-width:90px">Avance</th></tr></thead><tbody>${D.proy.map(p => { const pr = M.proy[p.id][t] * 100; return `<tr><td><span class="kobj">${esc(p.n)}</span><span class="kind hs">${esc(p.d)}</span></td><td class="n">${nf(p.c)}</td><td class="n">${nf(p.b, 2)}</td><td class="n"><b>${nf(p.b / p.c, 2)}</b></td><td class="n hs">${p.s} a ${p.e}</td><td>${S.sc.proy[p.id] === false ? '<span class="mut xs">sin financiar</span>' : `<span class="bar" data-tip="${nf(pr)} %"><i style="width:${pr}%"></i><u style="left:${MP.proy[p.id][t] * 100}%"></u></span>`}</td></tr>`; }).join('')}</tbody></table></div></section>
+    <section class="card c5"><h3>Priorización con el método Cassidy</h3><p class="hint">Peso del objetivo por impacto del proyecto. Cambie los pesos y vea si el orden se sostiene.</p>
+      ${D.objs.map((o, j) => `<div class="sl"><label><span>${esc(o.n)}</span><b id="cw-${j}">${o.w}</b></label><input type="range" min="1" max="10" step="1" value="${o.w}" data-i="cas" data-k="${j}" aria-label="Peso de ${esc(o.sh)}"></div>`).join('')}
+      <div id="casOut" style="margin-top:12px">${casOut()}</div></section>
+    <section class="card c12"><div class="card-h"><div><h3>Plan de acción: 13 acciones en 4 fases</h3><p class="hint">El contorno punteado es el plan original; la barra, el escenario actual con su avance al corte.</p></div><div>${pill('ok', n('ok') + (n('ok') === 1 ? ' completada' : ' completadas'))} ${pill('mod', n('mod') + ' en curso')} ${n('crit') ? pill('crit', n('crit') + (n('crit') === 1 ? ' atrasada' : ' atrasadas')) : ''} ${pill('nd', n('nd') + (n('nd') === 1 ? ' próxima' : ' próximas'))}</div></div>
+      ${gantt()}<div class="legend">${[1, 2, 3, 4].map(f => `<span><i style="background:${FC[f]}"></i>Fase ${f} · ${REF.fases[f]}</span>`).join('')}<span><i class="ln" style="border-color:var(--ink)"></i>Corte</span></div></section>
+  </div>`;
+};
+
+/* ---------- Riesgos y brechas ---------- */
+V.riesgos = () => {
+  const t = S.t, R = D.riesgos, pr = prioridades(t), mx = Math.max(9, ...pr.map(x => x.pr0)), tot = R.reduce((a, r) => a + expo(r), 0), sc = S.sc;
+  const cell = (p, i) => `<div class="cell" style="background:var(--${nivR(p * i)}-bg)">${R.map((r, k) => r.p === p && r.i === i ? `<span class="rk" data-tip="${esc(r.n)}">${k + 1}</span>` : '').join('')}</div>`;
+  return vh('Riesgos y brechas', subCorte()) + `<div class="grid">
+    <section class="card c5"><div class="card-h"><div><h3>Mapa de riesgos del plan</h3><p class="hint">Probabilidad por impacto, de 1 a 3.</p></div>${pill(nivR(tot / R.length), 'Exposición ' + nf(tot / (9 * R.length) * 100) + ' %')}</div>
+      <div class="mtx"><span class="ax" style="grid-row:span 3;writing-mode:vertical-rl;transform:rotate(180deg)">Impacto</span>${[3, 2, 1].map(i => [1, 2, 3].map(p => cell(p, i)).join('')).join('')}<span></span><span class="ax">Baja</span><span class="ax">Media</span><span class="ax">Alta</span></div>
+      <p class="xs mut" style="text-align:center;margin:4px 0 0">Probabilidad</p>
+      ${sc.retraso > 0 || sc.sobre > 0 ? `<p class="note" style="margin:12px 0 0">Este escenario ya incluye ${[sc.retraso > 0 ? 'un retraso de ' + sc.retraso + ' meses' : '', sc.sobre > 0 ? 'un sobrecosto del ' + sc.sobre + ' %' : ''].filter(Boolean).join(' y ')}: equivale a que se materialicen los riesgos de retraso${sc.sobre > 0 ? ' y desfinanciamiento' : ''}.</p>` : ''}</section>
+    <section class="card c7"><h3>Riesgos y respuesta</h3><p class="hint">Ajuste la probabilidad y el impacto; el mapa y las alertas se actualizan.</p>
+      <div class="scroll-x"><table class="t"><thead><tr><th>Riesgo</th><th>Probabilidad</th><th>Impacto</th><th class="n">Nivel</th></tr></thead><tbody>${R.map((r, k) => `<tr><td><span class="kobj"><span class="kid">${k + 1}</span>${esc(r.n)}</span><span class="kind">Respuesta: ${esc(r.acc)}</span></td><td>${stepper('riesgos.' + k + '.p', r.p, 1, 3, 'probabilidad')}</td><td>${stepper('riesgos.' + k + '.i', r.i, 1, 3, 'impacto')}</td><td class="n">${pill(nivR(expo(r)), expo(r) >= 6 ? 'Alto' : expo(r) >= 3 ? 'Medio' : 'Bajo')}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="card c6"><h3>Brechas de madurez priorizadas</h3><p class="hint">Prioridad = brecha al corte por riesgo. La marca es la prioridad en la línea base.</p>
+      <div class="rows">${pr.slice(0, 10).map(x => barRow(`<b>${x.c.id}</b> ${esc(x.c.n)}`, x.pr, mx, nf(x.pr, 1), x.pr >= 6 ? 'var(--crit)' : x.pr >= 3 ? 'var(--mod)' : 'var(--ok)', x.pr0, `Nivel ${nf(x.l, 1)} · meta ${x.c.m} · riesgo ${x.c.r}`, true)).join('')}</div></section>
+    <section class="card c6"><h3>Causas críticas y COBIT 2019</h3><p class="hint">Cada causa del diagnóstico, el objetivo de COBIT que la atiende y los indicadores que la vigilan.</p>
+      <div class="rows" style="gap:14px">${REF.causas.map(c => { const ks = c.kpis.map(id => kById(id)).filter(Boolean), av = ks.map(k => M.kpi[k.id][t].a).filter(a => a != null), a = av.length ? mean(av.map(x => clamp(x, 0, 1))) * 100 : 0; return `<div><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b class="sm">${c.id}. ${esc(c.n)}</b><b class="num">${nf(a)} %</b></div><span class="bar" style="display:block;margin:5px 0"><i style="width:${a}%;background:${a < 50 ? 'var(--crit)' : a < 80 ? 'var(--mod)' : 'var(--ok)'}"></i></span><span class="xs mut">${esc(c.cobit)} · enunciados ${c.items.map(i => i[0]).join(', ')}</span><br>${ks.map(k => `<button class="tog" data-a="kpi" data-k="${k.id}" aria-pressed="true" style="margin:4px 4px 0 0;color:${SC[M.kpi[k.id][t].st]};border-color:currentColor;background:transparent">${k.id}</button>`).join('')}</div>`; }).join('')}</div></section>
+  </div>`;
+};
+
+/* ---------- Contexto ---------- */
+function eslabon(e) { if (!e[3].length) return e[2]; const d = mean(e[3].map(id => { const c = D.crit.find(x => x.id === id); return c ? M.crit[id][S.t] - c.a : 0; })), o = ['crit', 'reg', 'ok']; return o[Math.min(2, o.indexOf(e[2]) + (d >= 2 ? 2 : d >= 1 ? 1 : 0))]; }
+V.contexto = () => {
+  const E = REF.empresa, lk = e => { const s = eslabon(e); return `<div class="lk ${s}" data-tip="${esc(e[4] + (e[3].length ? ' Criterios: ' + e[3].join(', ') + '.' : ''))}"><b>${esc(e[0])}</b>${s === 'crit' ? 'Crítico' : s === 'reg' ? 'Regular' : 'Fuerte'}${s !== e[2] ? ' <span class="tag" style="color:inherit">mejoró</span>' : ''}</div>`; };
+  const cov = id => REF.strats.filter(s => s[3].includes(id)), sel = S.dofaSel, G = { F: 'Fortalezas', O: 'Oportunidades', D: 'Debilidades', A: 'Amenazas' }, f = [].concat(...Object.values(REF.dofa)).find(x => x[0] === sel) || REF.dofa.D[0];
+  const totI = REF.inversion.reduce((a, x) => a + x[1], 0), IC = ['var(--accent)', 'var(--pC)', 'var(--pF)', 'var(--pP)'];
+  return vh('Contexto estratégico', 'De dónde salen los objetivos del tablero: la empresa, su entorno y su cadena de valor.') + `<div class="grid">
+    <section class="card c5"><h3>${'TECNIFICATE S.A.S.'}</h3><p class="hint">Pyme de software de Girardot que vende soluciones SaaS a pymes, colegios y entidades públicas.</p>
+      <dl class="ficha">${E.ficha.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+      <p class="sm" style="margin:12px 0 4px"><b>Misión.</b> ${esc(E.mision)}</p><p class="sm" style="margin:0"><b>Visión.</b> ${esc(E.vision)}</p></section>
+    <section class="card c7"><div class="card-h"><div><h3>Cadena de valor</h3><p class="hint">El estado de cada eslabón sube cuando mejoran sus criterios de madurez. ${S.t === 0 ? 'Mueva el corte para verlo.' : ''}</p></div></div>
+      <div class="vc"><div class="ap">${REF.cadena.filter(e => e[1] === 'apoyo').map(lk).join('')}</div><div class="pr">${REF.cadena.filter(e => e[1] === 'primaria').map(lk).join('')}</div></div>
+      <div class="legend"><span><i style="background:var(--crit)"></i>Crítico</span><span><i style="background:var(--mod)"></i>Regular</span><span><i style="background:var(--ok)"></i>Fuerte</span><span>Arriba, actividades de apoyo; abajo, primarias.</span></div></section>
+    <section class="card c8"><div class="card-h"><div><h3>DOFA y estrategias cruzadas</h3><p class="hint">Elija un factor para ver las estrategias que lo usan o lo atienden. El número es cuántas lo cubren.</p></div></div>
+      <div class="grid" style="gap:10px">${Object.keys(G).map(g => `<div class="c6" style="min-width:0"><b class="sm">${G[g]}</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">${REF.dofa[g].map(x => `<button class="tog" data-a="dofa" data-k="${x[0]}" aria-pressed="${x[0] === sel}" style="text-decoration:none" data-tip="${esc(x[1])}">${x[0]} <b>${cov(x[0]).length}</b></button>`).join('')}</div></div>`).join('')}</div>
+      <div style="border-top:1px solid var(--rule);margin-top:12px;padding-top:10px"><b>${f[0]} · ${esc(f[1])}</b><p class="sm mut" style="margin:2px 0 8px">${esc(f[2])}</p>
+      <ul class="list">${cov(sel).map(s => `<li><span><b>${s[0]}</b> ${esc(s[2])}</span>${pill('acc', s[1])}</li>`).join('') || '<li class="empty">Ninguna estrategia lo cubre.</li>'}</ul></div></section>
+    <section class="card c4"><h3>Cinco fuerzas de Porter</h3><p class="hint">Presión de cada fuerza sobre la empresa.</p>
+      <div class="rows">${REF.porter.map(p => barRow(esc(p[0]), p[1], 3, p[1] === 3 ? 'Alta' : p[1] === 2 ? 'Media' : 'Baja', p[1] === 3 ? 'var(--crit)' : p[1] === 2 ? 'var(--mod)' : 'var(--ok)', null, p[2], true)).join('')}</div>
+      <h3 style="font-size:15px;margin:18px 0 8px">Inversión histórica en TI, 2015 a 2019</h3>
+      ${donut(REF.inversion.map((x, i) => ({ l: x[0], v: x[1], c: IC[i], t: nf(x[1] / totI * 100, 1) + ' %' })), '$' + nf(totI / 1e6, 1) + ' M', 'pesos')}</section>
+  </div>`;
+};
+
+/* ===== Vista: Datos y método ===== */
+const inN = (p, v, o = {}) => `<input type="number" inputmode="decimal" data-p="${p}" data-ty="${o.nul ? 'numnull' : 'num'}" value="${v == null ? '' : v}" ${o.min != null ? `min="${o.min}"` : ''} ${o.max != null ? `max="${o.max}"` : ''} step="${o.step || 'any'}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} aria-label="${esc(o.lab || '')}">`;
+const inT = (p, v, lab, ty) => `<input type="text" data-p="${p}" data-ty="${ty || 'txt'}" value="${esc(v)}" aria-label="${esc(lab)}">`;
+const selAcc = (attrs, cur, vacio) => `<select ${attrs}>${vacio ? '<option value="">—</option>' : ''}${D.acc.map(a => `<option value="${a.id}" ${a.id === cur ? 'selected' : ''}>${a.id}</option>`).join('')}</select>`;
+
+const DT = {
+  kpis: () => `<p class="hint">Cambie una línea base, una meta o un plazo y todo el tablero se recalcula. Deje vacía la línea base de un indicador que aún no se mide.</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Indicador</th><th>Responsable</th><th>Línea base</th><th>Meta</th><th>Plazo (meses)</th><th>Base simulada</th><th>Acciones que lo mueven y peso</th></tr></thead><tbody>${D.kpis.map((k, i) => `<tr><td class="w"><b>${k.id}</b> ${esc(k.obj)}<br><span class="mut xs">${esc(k.ind)} (${k.u.trim() || 'razón'})</span></td><td>${inT('kpis.' + i + '.resp', k.resp, 'Responsable')}</td><td>${inN('kpis.' + i + '.base', k.base, { nul: true, ph: 'sin medir', lab: 'Línea base' })}</td><td>${inN('kpis.' + i + '.meta', k.meta, { nul: true, ph: 'por fijar', lab: 'Meta' })}</td><td>${inN('kpis.' + i + '.h', k.h, { min: 1, max: 36, step: 1, lab: 'Plazo' })}</td><td>${k.sim && !k.sim.rel ? inN('kpis.' + i + '.sim.base', k.sim.base, { lab: 'Base simulada' }) : '<span class="mut xs">' + (k.sim ? 'variación desde 0' : 'no aplica') + '</span>'}</td>
+      <td>${k.calc ? '<span class="mut xs">Calculado con los proyectos del PETI</span>' : `<span style="display:flex;gap:4px;min-width:420px">${[0, 1, 2].map(j => `${selAcc(`data-c="drvA" data-k="${i}" data-j="${j}" aria-label="Acción ${j + 1}" style="width:74px"`, (k.drv[j] || [])[0], true)}<input type="number" data-c="drvW" data-k="${i}" data-j="${j}" value="${(k.drv[j] || [])[1] ?? ''}" min="0" max="100" step="5" style="width:58px" aria-label="Peso ${j + 1}" ${k.drv[j] ? '' : 'disabled'}>`).join('')}</span>`}</td></tr>`).join('')}</tbody></table></div>`,
+  med: () => {
+    const k = kById(S.medK) || D.kpis[0], L = D.med.map((m, i) => [m, i]).sort((a, b) => a[0].k.localeCompare(b[0].k) || a[0].m - b[0].m);
+    return `<p class="hint">Registre aquí lo que realmente se midió. Una medición reemplaza a la proyección en ese mes y vuelve a anclar los meses siguientes.</p>
+    <div class="ctl" style="align-items:flex-end"><div><label>Indicador</label><br><select class="inp" data-c="medK">${D.kpis.filter(x => !x.calc).map(x => `<option value="${x.id}" ${x.id === k.id ? 'selected' : ''}>${x.id} · ${esc(x.ind)}</option>`).join('')}</select></div>
+      <div><label>Mes del plan</label><br><input class="inp" type="number" id="medM" min="0" max="${M.T}" step="1" value="${S.t}" style="width:90px"></div>
+      <div><label>Valor (${esc(k.u.trim() || 'razón')})</label><br><input class="inp" type="number" id="medV" step="any" style="width:110px" placeholder="${M.kpi[k.id][S.t].v == null ? '' : nf(M.kpi[k.id][S.t].v, 1)}"></div>
+      <button class="btn pri" data-a="medAdd">Agregar medición</button></div>
+    ${L.length ? `<div class="scroll-x"><table class="ed" style="margin-top:8px"><thead><tr><th>Indicador</th><th>Mes</th><th>Fecha</th><th>Valor</th><th></th></tr></thead><tbody>${L.map(([m, i]) => `<tr><td><b>${m.k}</b> ${esc((kById(m.k) || {}).ind || '')}</td><td>${inN('med.' + i + '.m', m.m, { min: 0, max: M.T, step: 1, lab: 'Mes' })}</td><td>${fecha(+m.m)}</td><td>${inN('med.' + i + '.v', m.v, { lab: 'Valor' })}</td><td><button class="btn ghost" data-a="medDel" data-i="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Todavía no hay mediciones registradas. Agregue la primera para ver cómo se ajusta la tendencia.</p>'}`;
+  },
+  plan: () => `<div class="kv" style="margin-bottom:14px"><label>Inicio del plan (mes 0)<small>Define las fechas de todo el tablero.</small><input class="inp" type="month" data-p="meta.inicio" data-ty="mes" value="${esc(D.meta.inicio)}"></label>
+      <label>Mes actual del plan<small>Vacío: se calcula con la fecha de hoy (ahora, mes ${M.hoy}).</small><input class="inp" type="number" data-p="meta.hoy" data-ty="numnull" min="0" max="${M.T}" step="1" value="${D.meta.hoy ?? ''}" placeholder="automático" style="width:120px"></label></div>
+    <h3 style="font-size:15px;margin-bottom:6px">Plan de acción</h3><p class="hint">Mueva inicios y fines, o escriba el avance real de una acción para que la proyección parta de ahí.</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Acción</th><th>Fase</th><th>Responsable</th><th>Inicio</th><th>Fin</th><th>Avance real %</th><th>Criterio</th></tr></thead><tbody>${D.acc.map((a, i) => `<tr><td class="w"><span style="display:flex;gap:6px;align-items:center"><b>${a.id}</b>${inT('acc.' + i + '.n', a.n, 'Acción')}</span></td><td><select data-p="acc.${i}.fase" data-ty="num" aria-label="Fase">${[1, 2, 3, 4].map(f => `<option value="${f}" ${a.fase === f ? 'selected' : ''}>${f} · ${REF.fases[f]}</option>`).join('')}</select></td><td>${inT('acc.' + i + '.resp', a.resp, 'Responsable')}</td><td>${inN('acc.' + i + '.s', a.s, { min: 1, max: 36, step: 1, lab: 'Inicio' })}</td><td>${inN('acc.' + i + '.e', a.e, { min: 1, max: 36, step: 1, lab: 'Fin' })}</td><td>${inN('acc.' + i + '.real', a.real, { nul: true, min: 0, max: 100, step: 5, ph: 'escenario', lab: 'Avance real' })}</td><td><select data-p="acc.${i}.crit" data-ty="txt" aria-label="Criterio">${D.crit.map(c => `<option ${c.id === a.crit ? 'selected' : ''}>${c.id}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+    <h3 style="font-size:15px;margin:18px 0 6px">Proyectos del PETI</h3><p class="hint">Costos y beneficios en dólares; los cinco impactos alimentan el método Cassidy (${D.objs.map(o => o.sh).join(', ')}).</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Proyecto</th><th>Costo</th><th>Beneficio</th><th>Inicio</th><th>Fin</th><th>Impacto por objetivo (1 a 10)</th></tr></thead><tbody>${D.proy.map((p, i) => `<tr><td class="w">${inT('proy.' + i + '.n', p.n, 'Proyecto')}</td><td>${inN('proy.' + i + '.c', p.c, { min: 0, lab: 'Costo' })}</td><td>${inN('proy.' + i + '.b', p.b, { min: 0, lab: 'Beneficio' })}</td><td>${inN('proy.' + i + '.s', p.s, { min: 1, max: 36, step: 1, lab: 'Inicio' })}</td><td>${inN('proy.' + i + '.e', p.e, { min: 1, max: 36, step: 1, lab: 'Fin' })}</td><td><span style="display:flex;gap:4px">${p.imp.map((v, j) => `<input type="number" data-p="proy.${i}.imp.${j}" data-ty="num" value="${v}" min="0" max="10" step="1" style="width:54px" aria-label="Impacto en ${esc(D.objs[j].sh)}">`).join('')}</span></td></tr>`).join('')}</tbody></table></div>`,
+  mad: () => `<p class="hint">Niveles de 0 a 5, riesgo de 1 a 3. Las acciones vinculadas se escriben separadas por comas (por ejemplo: I-03, I-10).</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Criterio</th><th>Actual</th><th>Meta</th><th>Riesgo</th><th>Principio ISO 38500</th><th>Acciones vinculadas</th></tr></thead><tbody>${D.crit.map((c, i) => `<tr><td class="w"><b>${c.id}</b> ${esc(c.n)}<br><span class="mut xs">${esc(c.dim)}</span></td><td>${inN('crit.' + i + '.a', c.a, { min: 0, max: 5, step: 1, lab: 'Nivel actual' })}</td><td>${inN('crit.' + i + '.m', c.m, { min: 0, max: 5, step: 1, lab: 'Meta' })}</td><td>${inN('crit.' + i + '.r', c.r, { min: 1, max: 3, step: 1, lab: 'Riesgo' })}</td><td><select data-p="crit.${i}.iso" data-ty="txt" aria-label="Principio">${Object.keys(REF.iso).map(p => `<option value="${p}" ${c.iso === p ? 'selected' : ''}>${REF.iso[p][0]}</option>`).join('')}</select></td><td>${inT('crit.' + i + '.drv', c.drv.join(', '), 'Acciones', 'lista')}</td></tr>`).join('')}</tbody></table></div>`,
+  bsc: () => `<p class="hint">Puntajes de 0 a 10 por enunciado. Para agregar una evaluación nueva, vaya a Madurez, mueva el corte y pulse “Registrar evaluación”.</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Enunciado</th>${D.evals.map((e, k) => `<th>${inT('evals.' + k + '.n', e.n, 'Nombre')}<br><span style="display:flex;gap:4px;align-items:center;margin-top:3px">mes ${inN('evals.' + k + '.mes', e.mes, { min: 0, max: 36, step: 1, lab: 'Mes' })}</span></th>`).join('')}</tr></thead><tbody>${REF.bscEl.map((el, e) => `<tr><td colspan="${D.evals.length + 1}" style="background:var(--sunk)"><b>${esc(el.n)}</b></td></tr>` + el.items.map((it, j) => `<tr><td class="w"><b>${e * 10 + j + 1}</b> ${esc(it.t)}</td>${D.evals.map((ev, k) => `<td>${inN('evals.' + k + '.s.' + (e * 10 + j), ev.s[e * 10 + j], { min: 0, max: 10, step: 1, lab: 'Puntaje' })}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`,
+  riesgos: () => `<p class="hint">Probabilidad e impacto de 1 (bajo) a 3 (alto).</p>
+    <div class="scroll-x"><table class="ed"><thead><tr><th>Riesgo</th><th>Respuesta</th><th>Probabilidad</th><th>Impacto</th><th></th></tr></thead><tbody>${D.riesgos.map((r, i) => `<tr><td class="w">${inT('riesgos.' + i + '.n', r.n, 'Riesgo')}</td><td class="w">${inT('riesgos.' + i + '.acc', r.acc, 'Respuesta')}</td><td>${inN('riesgos.' + i + '.p', r.p, { min: 1, max: 3, step: 1, lab: 'Probabilidad' })}</td><td>${inN('riesgos.' + i + '.i', r.i, { min: 1, max: 3, step: 1, lab: 'Impacto' })}</td><td><button class="btn ghost" data-a="riskDel" data-i="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>
+    <button class="btn" style="margin-top:10px" data-a="riskAdd">Agregar riesgo</button>`,
+  param: () => `<div class="kv">
+      <label>Umbral de estado normal (%)<small>Avance mínimo frente al esperado para estar en verde.</small>${inN('params.umbOk', D.params.umbOk, { min: 50, max: 100, step: 5 })}</label>
+      <label>Umbral de estado moderado (%)<small>Por debajo de este valor el indicador queda en rojo.</small>${inN('params.umbMod', D.params.umbMod, { min: 10, max: 95, step: 5 })}</label>
+      <label>El semáforo compara contra<small>El avance esperado a la fecha o la meta final.</small><select class="inp" data-p="params.lente" data-ty="txt"><option value="ritmo" ${D.params.lente === 'ritmo' ? 'selected' : ''}>Avance esperado al corte</option><option value="final" ${D.params.lente === 'final' ? 'selected' : ''}>Meta final</option></select></label>
+      <label>Efecto causa-efecto del mapa (%)<small>Cuánto del avance de un objetivo viene de los objetivos que lo alimentan.</small>${inN('params.lambda', D.params.lambda, { min: 0, max: 80, step: 5 })}</label>
+      <label>Puntaje objetivo por enunciado<small>Hasta dónde sube cada enunciado del diagnóstico BSC al completar el plan.</small>${inN('params.objItem', D.params.objItem, { min: 5, max: 10, step: 1 })}</label>
+      <label>Acción que mide las líneas base<small>Mientras no termine, los indicadores sin línea base siguen “por medir”.</small>${selAcc('class="inp" data-p="params.gate" data-ty="txt"', D.params.gate)}</label>
+      <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-p="params.simBases" data-ty="bool" ${D.params.simBases ? 'checked' : ''} style="margin-top:3px"><span>Simular las líneas base que faltan<small>Usa valores de demostración, marcados “sim.”, hasta que registre una medición real.</small></span></label>
+    </div>`,
+  io: () => `<p class="hint">Los cambios se guardan en este navegador. Exporte el archivo para compartirlos o respaldarlos.</p>
+    <div class="ctl"><button class="btn pri" data-a="expJson">Exportar datos (JSON)</button><button class="btn" data-a="expCsv">Exportar series de KPI (CSV)</button><label class="btn" style="cursor:pointer">Importar archivo JSON<input type="file" accept=".json,application/json" data-c="impFile" hidden></label><button class="btn" data-a="reset">Restablecer datos del caso</button></div>
+    <textarea class="io" id="ioTxt" spellcheck="false" placeholder="Aquí aparece lo exportado. También puede pegar un JSON exportado antes y pulsar “Cargar datos pegados”." aria-label="Datos exportados o por importar">${esc(S.io)}</textarea>
+    <div class="ctl" style="margin-top:8px"><button class="btn" data-a="ioCopy">Copiar</button><button class="btn" data-a="impTxt">Cargar datos pegados</button></div>`,
+  metodo: () => `<div class="grid"><div class="c6" style="min-width:0"><h3 style="font-size:15px;margin-bottom:6px">De dónde salen los datos</h3>
+      <ul class="list">${REF.fuentes.map(f => `<li><span><b>${esc(f[0])}</b><br><span class="mut xs">${esc(f[2])}</span></span><span class="mut xs" style="white-space:nowrap">${esc(f[1])}</span></li>`).join('')}</ul>
+      <p class="note" style="margin-top:12px">La línea base (mes 0) usa solo cifras de esos entregables. Todo lo posterior al mes actual es una proyección del modelo y aparece marcado como tal.</p></div>
+    <div class="c6" style="min-width:0"><h3 style="font-size:15px;margin-bottom:6px">Cómo calcula el tablero</h3>
+      <ul class="list" style="font-size:13px">
+        <li><span><b>Avance de una acción.</b> Crece en línea recta entre su inicio y su fin. El escenario cambia el ritmo y el retraso; el avance real, si se registra, reemplaza al plan.</span></li>
+        <li><span><b>Valor de un indicador.</b> Línea base + (meta − línea base) × avance ponderado de sus acciones × efectividad. Una parte (${D.params.lambda} %) viene de los objetivos que lo alimentan en el mapa estratégico.</span></li>
+        <li><span><b>Semáforo.</b> Avance logrado ÷ avance esperado al corte: normal desde ${D.params.umbOk} %, moderado desde ${D.params.umbMod} %, crítico por debajo.</span></li>
+        <li><span><b>Madurez.</b> Cada criterio sube de su nivel actual a su meta según el avance de las acciones vinculadas.</span></li>
+        <li><span><b>Diagnóstico BSC.</b> Cada enunciado sube hacia ${D.params.objItem} de 10 según las acciones asociadas a su elemento, desde la última evaluación registrada.</span></li>
+        <li><span><b>Beneficio/costo.</b> Beneficio de cada proyecto × avance × efectividad, dividido por costo × avance × (1 + sobrecosto).</span></li>
+      </ul>
+      <h3 style="font-size:15px;margin:14px 0 6px">Supuestos del tablero (no vienen de los entregables)</h3>
+      <ul class="list" style="font-size:13px">
+        <li><span>Líneas base de demostración para C2, P2, A2 y A3, marcadas “sim.”. F3 y P1 se muestran como variación frente a su línea base.</span></li>
+        <li><span>Vínculo de las acciones con C01, C06, C12 y C15, que el plan no cubre con una acción propia.</span></li>
+        <li><span>Asignación de los 17 criterios a los principios de ISO/IEC 38500 y de las acciones a los elementos del diagnóstico BSC.</span></li>
+        <li><span>Escenarios pesimista y optimista. El sobrecosto del 25 % del pesimista es el de la fuga de conocimiento del caso.</span></li>
+      </ul></div></div>`
+};
+const DTN = [['kpis', 'Indicadores'], ['med', 'Mediciones'], ['plan', 'Plan y proyectos'], ['mad', 'Madurez'], ['bsc', 'Diagnóstico BSC'], ['riesgos', 'Riesgos'], ['param', 'Parámetros'], ['io', 'Importar y exportar'], ['metodo', 'Método y fuentes']];
+V.datos = () => vh('Datos y método', 'Todo lo que muestra el tablero sale de estas tablas. Edítelas y las demás pestañas cambian al instante.', `<span class="pill ${editado() ? 's-mod' : 's-ok'}">${editado() ? 'Datos editados' : 'Datos del caso sin cambios'}</span>`) +
+  `<span class="seg wrapy noprint" style="margin-bottom:12px">${DTN.map(x => `<button data-a="datTab" data-k="${x[0]}" aria-pressed="${S.datTab === x[0]}">${x[1]}</button>`).join('')}</span><section class="card">${(DT[S.datTab] || DT.kpis)()}</section>`;
+
+function setPath(path, val) { const ks = path.split('.'); let o = D; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = val; }
+function getPath(path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), D); }
+function sanear() {
+  D.acc.forEach(a => { a.s = clamp(Math.round(+a.s || 1), 1, 36); a.e = clamp(Math.round(+a.e || a.s), a.s, 36); a.fase = clamp(+a.fase || 1, 1, 4); });
+  D.proy.forEach(p => { p.s = clamp(Math.round(+p.s || 1), 1, 36); p.e = clamp(Math.round(+p.e || p.s), p.s, 36); p.c = Math.max(0, +p.c || 0); p.b = Math.max(0, +p.b || 0); });
+  D.crit.forEach(c => { c.a = clamp(+c.a || 0, 0, 5); c.m = clamp(+c.m || 0, 0, 5); c.r = clamp(Math.round(+c.r || 1), 1, 3); });
+  D.kpis.forEach(k => { k.h = clamp(Math.round(+k.h || 12), 1, 36); k.drv = (k.drv || []).filter(d => d && d[0]); });
+  D.riesgos.forEach(r => { r.p = clamp(Math.round(+r.p || 1), 1, 3); r.i = clamp(Math.round(+r.i || 1), 1, 3); });
+  D.evals.forEach(e => { e.mes = clamp(Math.round(+e.mes || 0), 0, 36); e.s = e.s.map(v => clamp(Math.round(+v || 0), 0, 10)); });
+  D.params.umbMod = clamp(+D.params.umbMod || 60, 5, 95); D.params.umbOk = clamp(+D.params.umbOk || 90, D.params.umbMod + 5, 100);
+  if (!/^\d{4}-\d{2}$/.test(D.meta.inicio)) D.meta.inicio = CASE.meta.inicio;
+}
+function csvKpi() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"', L = [['KPI', 'Indicador', 'Mes', 'Fecha', 'Valor', 'Meta', 'Avance %', 'Esperado %', 'Estado', 'Tipo'].join(';')];
+  D.kpis.forEach(k => periodos().forEach(t => { const o = M.kpi[k.id][t]; L.push([k.id, q(k.ind), t, fecha(t), o.v == null ? '' : String(+o.v.toFixed(2)).replace('.', ','), o.meta == null ? '' : String(+(+o.meta).toFixed(2)).replace('.', ','), o.a == null ? '' : Math.round(o.a * 100), Math.round(o.e * 100), ST[o.st], o.real ? 'real' : t > M.hoy ? 'proyección' : 'línea base'].join(';')); }));
+  return L.join('\n');
+}
+function descargar(nombre, txt, mime) {
+  S.io = txt; const ta = $('#ioTxt'); if (ta) ta.value = txt;
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: mime })); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch (e) { }
+  toast('Exportado. Si la descarga no arranca, copie el texto del cuadro.');
+}
+function importar(txt) {
+  try {
+    const o = JSON.parse(txt), d = o.D || o;
+    if (!d || !Array.isArray(d.kpis) || !Array.isArray(d.acc) || !Array.isArray(d.crit)) throw 0;
+    D = Object.assign(clone(CASE), d); D.params = Object.assign({}, CASE.params, d.params || {}); D.meta = Object.assign({}, CASE.meta, d.meta || {}); D.v = CASE.v;
+    sanear(); recalc(); guardar(true); render(); toast('Datos cargados. El tablero ya usa el archivo importado.');
+  } catch (e) { toast('No se pudo leer: el archivo no es una exportación de este tablero.'); }
+}
+
+/* ===== Aplicación: armazón, eventos e inicio ===== */
+function updShell() {
+  const t = S.t, T = M.T, c = conteo(t), pct = t / T * 100;
+  $$('#tabs a').forEach(a => a.getAttribute('href') === '#' + S.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#chips').innerHTML = [['crit', 'Crítico'], ['mod', 'Moderado'], ['ok', 'Normal'], ['nd', 'Por medir']].map(x => { const n = x[0] === 'nd' ? c.nd + c.sm : c[x[0]]; return `<button class="chipc" data-a="chip" data-s="${x[0]}" aria-pressed="${S.view === 'scorecard' && S.fs === x[0]}" aria-label="${n} en estado ${x[1]}"><i style="background:${SC[x[0]]}"></i><b>${n}</b><span class="hide-s">${x[1]}</span></button>`; }).join('');
+  $('#now').innerHTML = `<b class="num">Mes ${t}</b><span>${fecha(t)} · ${NARROW ? ({ 'Proyección': 'proy.', 'Línea base': 'base', 'Seguimiento': 'seguim.' })[tipoCorte(t)] : tipoCorte(t)}${!NARROW && S.ciclo > 1 && t % S.ciclo === 0 && t > 0 ? ' · ' + CICLOS[S.ciclo][1] + ' ' + t / S.ciclo : ''}</span>`;
+  const sl = $('#tSl'); sl.max = T; sl.step = S.ciclo; if (+sl.value !== t) sl.value = t; sl.setAttribute('aria-valuetext', `Mes ${t}, ${fecha(t, true)}`);
+  let prev = 0; const ends = [1, 2, 3, 4].map(f => { const e = Math.max(prev, ...D.acc.filter(a => a.fase === f).map(a => a.e)); const w = e - prev; prev = e; return w; }); ends[3] += T - prev;
+  $('#phases').innerHTML = ends.map((w, i) => `<span style="width:${w / T * 100}%${w <= 0 ? ';display:none' : ''}" title="Fase ${i + 1}: ${REF.fases[i + 1]}">${REF.fases[i + 1]}</span>`).join('');
+  $('#veil').style.left = `calc(9px + (100% - 18px) * ${pct / 100})`;
+  let tk = ''; for (let m = 0; m <= T; m += 6) tk += `<i style="left:${m / T * 100}%"></i><em style="left:${m / T * 100}%">${m}</em>`;
+  $('#ticks').innerHTML = tk + `<span class="hoy" style="left:${M.hoy / T * 100}%" title="Hoy: mes ${M.hoy}"></span>`;
+  $$('#cicloSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === S.ciclo));
+  $('#playB').innerHTML = playing ? ICO.pause : ICO.play; $('#playB').setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir el plan mes a mes');
+  $('#simB').innerHTML = ICO.sim + `<span>Escenario: ${nombreEsc()}</span>`; $('#simB').setAttribute('aria-expanded', S.simOpen); $('#simB').dataset.mod = esPlan() ? '0' : '1'; $('#simB').setAttribute('aria-label', 'Simulador de escenarios. Escenario actual: ' + nombreEsc());
+  $('#simp').hidden = !S.simOpen;
+  if (S.simOpen) updSim();
+  const th = S.theme; if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
+  $('#themeB').title = 'Tema: ' + ({ auto: 'según el sistema', dark: 'oscuro', light: 'claro' }[th]);
+}
+function updSim() {
+  const sc = S.sc, t = S.t;
+  [['ritmo', sc.ritmo + ' %'], ['retraso', sc.retraso + (sc.retraso === 1 ? ' mes' : ' meses')], ['efect', sc.efect + ' %'], ['sobre', sc.sobre + ' %']].forEach(x => { $('#sv-' + x[0]).textContent = x[1]; const el = $('#ss-' + x[0]); if (+el.value !== sc[x[0]]) el.value = sc[x[0]]; });
+  $('#sv-amb').textContent = D.params.amb + ' %'; if (+$('#ss-amb').value !== D.params.amb) $('#ss-amb').value = D.params.amb;
+  $$('#presets button').forEach(b => b.setAttribute('aria-pressed', nombreEsc() === ESCENARIOS[b.dataset.id].n));
+  $('#fasesT').innerHTML = [1, 2, 3, 4].map(f => `<button class="tog" data-a="fase" data-f="${f}" aria-pressed="${sc.fases[f] !== false}">Fase ${f} · ${REF.fases[f]}</button>`).join('') + D.proy.map(p => `<button class="tog" data-a="proy" data-id="${p.id}" aria-pressed="${sc.proy[p.id] !== false}">Proyecto ${esc(p.sh)}</button>`).join('');
+  const c = conteo(t), cp = conteo(t, MP), d = (v, p, dec, inv) => { const x = v - p; return `<b class="${Math.abs(x) < 1e-9 ? '' : (x > 0) !== !!inv ? 'up' : 'down'}">${sg(x, dec)}</b>`; };
+  $('#simDelta').innerHTML = MP === M ? '<span class="mut">Este es el plan tal como lo entregó el equipo. Mueva un control para compararlo.</span>' : `<span class="mut">Frente al plan, en el mes ${t}:</span> <span class="delta">Madurez ${d(M.mad[t].gen, MP.mad[t].gen, 2)}</span> <span class="delta">Diagnóstico BSC ${d(M.bsc[t].total, MP.bsc[t].total, 0)}</span> <span class="delta">KPI en normal ${d(c.ok, cp.ok, 0)}</span> <span class="delta">Avance del plan ${d(M.plan[t], MP.plan[t], 0)} pts</span> <span class="delta">B/C ${d(M.bud[t].bc, MP.bud[t].bc, 2)}</span> <span class="delta">Ejecutado US$ <b>${sg(M.bud[t].eje - MP.bud[t].eje, 0)}</b></span>`;
+}
+function foot() { return `<div class="foot"><span>TECNIFICATE S.A.S. · Gobierno y Servicios de TI · Universidad Santiago de Cali, 2026B</span><span>${editado() ? 'Datos editados' : 'Datos del caso'} · se guardan en este navegador · fuente del caso: Bojacá Marín (2020)</span></div>`; }
+let rafId = 0;
+function render() {
+  NARROW = window.innerWidth < 760;
+  updShell();
+  const ae = document.activeElement, key = ae && ae.dataset && ae.closest('#view') ? ae.dataset.p : null;
+  $('#view').innerHTML = (V[S.view] || V.resumen)() + foot();
+  if (key) { const el = $(`#view [data-p="${key}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+const renderSoon = () => { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(render); };
+function setT(t) { S.t = clamp(Math.round(t), 0, M.T); renderSoon(); }
+function cambio(sinRecalc) { if (!sinRecalc) { sanear(); recalc(); } guardar(true); render(); }
+function go(v) { if (location.hash !== '#' + v) location.hash = v; else { S.view = v; render(); } }
+function parar() { if (playing) { clearInterval(playing); playing = null; } }
+function reproducir() {
+  if (playing) { parar(); return updShell(); }
+  if (S.t >= M.T) S.t = 0;
+  playing = setInterval(() => { if (S.t >= M.T) { parar(); return updShell(); } setT(Math.min(M.T, S.t + S.ciclo)); }, 850);
+  render();
+}
+function setSc(k, v) { S.sc[k] = v; S.sc.id = 'custom'; recalc(); guardar(); renderSoon(); }
+
+const ACT = {
+  go: el => go(el.dataset.v),
+  chip: el => { S.fs = S.fs === el.dataset.s && S.view === 'scorecard' ? '' : el.dataset.s; S.fp = ''; S.fq = ''; go('scorecard'); render(); },
+  alert: el => { const a = alertas(S.t)[+el.dataset.i]; if (!a) return; if (a.fs) { S.fs = a.fs; S.fp = ''; S.fq = ''; } if (a.kp) { S.kpiSel = a.kp; S.fs = ''; } if (a.tab) S.madTab = a.tab; go(a.go); render(); window.scrollTo({ top: 0 }); },
+  kpi: el => { S.kpiSel = el.dataset.k; guardar(); if (S.view !== 'scorecard') { S.fs = ''; S.fp = ''; S.fq = ''; go('scorecard'); } render(); const d = $('#kpi-det'); if (d && (S.view === 'scorecard')) { const r = d.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * .6) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+  setT: el => { parar(); setT(+el.dataset.t); },
+  win: el => { S.win = +el.dataset.w; render(); }, y0: el => { S.y0 = el.dataset.y === '1'; render(); },
+  crit: el => { S.critSel = el.dataset.k; render(); if (NARROW) { const d = $('#crit-det'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, item: el => { S.itemSel = +el.dataset.i; render(); },
+  madTab: el => { S.madTab = el.dataset.k; guardar(); render(); }, datTab: el => { S.datTab = el.dataset.k; guardar(); render(); },
+  ceUrg: el => { S.ceUrg = +el.dataset.u; render(); }, dofa: el => { S.dofaSel = el.dataset.k; render(); },
+  stp: el => { const p = el.dataset.p, v = clamp((+getPath(p) || 0) + +el.dataset.d, +el.dataset.min, +el.dataset.max); setPath(p, v); cambio(); },
+  evalAdd: () => { const n = D.evals.length + 1, [y, m] = D.meta.inicio.split('-').map(Number), i = m - 1 + S.t; D.evals.push({ n: 'Eval ' + n, fecha: (y + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), mes: S.t, s: M.bsc[S.t].items.slice() }); cambio(); toast(`Eval ${n} registrada en el mes ${S.t}. Ajuste los enunciados que cambiaron.`); },
+  evalDel: el => { D.evals.splice(+el.dataset.i, 1); cambio(); toast('Evaluación quitada.'); },
+  play: reproducir, prev: () => { parar(); setT(S.t - S.ciclo); }, next: () => { parar(); setT(S.t + S.ciclo); },
+  ciclo: el => { S.ciclo = +el.dataset.c; S.t = Math.round(S.t / S.ciclo) * S.ciclo; S.t = clamp(S.t, 0, M.T); guardar(); render(); },
+  simToggle: () => { S.simOpen = !S.simOpen; guardar(); render(); },
+  preset: el => { S.sc = nuevoEsc(el.dataset.id); recalc(); guardar(); render(); },
+  fase: el => { const f = el.dataset.f; S.sc.fases[f] = S.sc.fases[f] === false; S.sc.id = 'custom'; recalc(); guardar(); render(); },
+  proy: el => { const p = el.dataset.id; S.sc.proy[p] = S.sc.proy[p] === false; S.sc.id = 'custom'; recalc(); guardar(); render(); },
+  theme: () => { const dark = matchMedia('(prefers-color-scheme: dark)').matches, cur = S.theme === 'auto' ? (dark ? 'dark' : 'light') : S.theme; S.theme = cur === 'dark' ? 'light' : 'dark'; guardar(); render(); },
+  pdf: () => { try { window.print(); } catch (e) { toast('Use la opción Imprimir del navegador y elija “Guardar como PDF”.'); } },
+  medAdd: () => { const m = +$('#medM').value, v = $('#medV').value; if (v === '' || !isFinite(+v)) return toast('Escriba el valor medido antes de agregar.'); D.med = D.med.filter(x => !(x.k === S.medK && +x.m === m)); D.med.push({ k: S.medK, m: clamp(Math.round(m), 0, M.T), v: +v }); cambio(); toast(`Medición de ${S.medK} guardada en el mes ${m}.`); },
+  medDel: el => { D.med.splice(+el.dataset.i, 1); cambio(); },
+  riskAdd: () => { D.riesgos.push({ n: 'Nuevo riesgo', acc: 'Definir respuesta', p: 2, i: 2 }); cambio(); },
+  riskDel: el => { D.riesgos.splice(+el.dataset.i, 1); cambio(); },
+  expJson: () => descargar('tecnificate-tablero-datos.json', JSON.stringify({ app: 'tecnificate-cio', v: CASE.v, exportado: new Date().toISOString(), D }, null, 1), 'application/json'),
+  expCsv: () => descargar('tecnificate-kpi-series.csv', csvKpi(), 'text/csv'),
+  ioCopy: () => { const ta = $('#ioTxt'); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('Copiado.'), () => { document.execCommand('copy'); toast('Copiado.'); }); } catch (e) { try { document.execCommand('copy'); toast('Copiado.'); } catch (x) { toast('Seleccione el texto y cópielo a mano.'); } } },
+  impTxt: () => importar($('#ioTxt').value),
+  reset: () => { D = clone(CASE); S.sc = nuevoEsc('plan'); S.io = ''; recalc(); S.t = M.hoy; guardar(true); render(); toast('Datos del caso restablecidos.'); }
+};
+const INP = {
+  t: el => { parar(); S.t = +el.value; renderSoon(); },
+  sc: el => setSc(el.dataset.k, +el.value),
+  amb: el => { D.params.amb = +el.value; recalc(); guardar(); renderSoon(); },
+  peso: el => { D.pesos[el.dataset.k] = +el.value; $('#pv-' + el.dataset.k).textContent = el.value; recalc(); guardar(); $('#pesoOut').innerHTML = pesoOut(); },
+  cas: el => { D.objs[+el.dataset.k].w = +el.value; $('#cw-' + el.dataset.k).textContent = el.value; guardar(); $('#casOut').innerHTML = casOut(); },
+  fq: el => { S.fq = el.value; $('#kpi-tabla').innerHTML = tablaKpi(); }
+};
+const CHG = {
+  fp: el => { S.fp = el.value; render(); }, fs: el => { S.fs = el.value; render(); }, ceDim: el => { S.ceDim = el.value; render(); }, medK: el => { S.medK = el.value; render(); },
+  drvA: el => { const k = D.kpis[+el.dataset.k], j = +el.dataset.j; if (el.value) k.drv[j] = [el.value, (k.drv[j] || [])[1] || 50]; else k.drv[j] = null; k.drv = Array.from(k.drv, x => x || null).filter(Boolean); cambio(); },
+  drvW: el => { const k = D.kpis[+el.dataset.k], j = +el.dataset.j; if (k.drv[j]) k.drv[j][1] = clamp(+el.value || 0, 0, 100); cambio(); },
+  impFile: el => { const f = el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importar(String(r.result).replace(/^\ufeff/, '')); r.readAsText(f); }
+};
+function onChangePath(el) {
+  const p = el.dataset.p, ty = el.dataset.ty; let v = el.value;
+  if (ty === 'num') { if (v === '' || !isFinite(+v)) return render(); v = +v; if (el.min !== '') v = Math.max(+el.min, v); if (el.max !== '') v = Math.min(+el.max, v); }
+  else if (ty === 'numnull') { v = v === '' || !isFinite(+v) ? null : +v; if (v != null && el.min !== '') v = Math.max(+el.min, v); if (v != null && el.max !== '') v = Math.min(+el.max, v); }
+  else if (ty === 'bool') v = el.checked;
+  else if (ty === 'lista') v = v.split(/[,;\s]+/).map(x => x.trim().toUpperCase()).filter(x => aById(x));
+  else if (ty === 'mes') { if (!/^\d{4}-\d{2}$/.test(v)) return render(); }
+  else v = v.trim() || getPath(p);
+  setPath(p, v);
+  if (p.startsWith('crit.') && p.endsWith('.drv')) D.crit[+p.split('.')[1]].sup = true;
+  setTimeout(() => cambio(), 0);
+}
+
+function init() {
+  cargar(); sanear(); recalc(); S.t = M.hoy;
+  $('#tabs').innerHTML = VIEWS.map(v => `<a href="#${v[0]}">${v[1]}</a>`).join('');
+  $('#prevB').innerHTML = ICO.prev; $('#nextB').innerHTML = ICO.next; $('#pdfB').innerHTML = ICO.pdf + '<span class="hide-s">PDF</span>'; $('#themeB').innerHTML = ICO.theme;
+  document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = ACT[el.dataset.a]; if (f) { if (el.tagName === 'A') e.preventDefault(); f(el, e); } });
+  document.addEventListener('input', e => { const el = e.target, f = el.dataset && INP[el.dataset.i]; if (f) f(el); });
+  document.addEventListener('change', e => { const el = e.target; if (!el.dataset) return; if (el.dataset.p) return onChangePath(el); const f = CHG[el.dataset.c]; if (f) f(el); else if (el.dataset.i && el.type === 'range') render(); });
+  document.addEventListener('keydown', e => { if (e.target.closest('input,select,textarea') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { ACT.next(); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ACT.prev(); e.preventDefault(); } });
+  const tip = $('#tip'); let tipT = 0;
+  const showTip = (el, x, y) => { tip.textContent = el.dataset.tip; tip.hidden = false; const r = tip.getBoundingClientRect(), vw = window.innerWidth; tip.style.left = clamp(x + 14, 6, vw - r.width - 6) + 'px'; tip.style.top = (y + r.height + 26 > window.innerHeight ? y - r.height - 12 : y + 16) + 'px'; };
+  document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && el.dataset.tip && e.pointerType !== 'touch') showTip(el, e.clientX, e.clientY); else if (e.pointerType !== 'touch') tip.hidden = true; });
+  document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && el.dataset.tip && e.pointerType === 'touch') { showTip(el, e.clientX, e.clientY); clearTimeout(tipT); tipT = setTimeout(() => tip.hidden = true, 2600); } else tip.hidden = true; });
+  document.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+  const route = () => { const h = location.hash.slice(1); S.view = VIEWS.some(v => v[0] === h) ? h : 'resumen'; render(); window.scrollTo({ top: 0 }); };
+  window.addEventListener('hashchange', route);
+  window.addEventListener('pagehide', guardarYa);
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if ((window.innerWidth < 760) !== NARROW) render(); }, 150); });
+  const h = location.hash.slice(1); S.view = VIEWS.some(v => v[0] === h) ? h : 'resumen';
+  render();
+}
+init();
+
+})();
+</script>
+</body>
+</html>
