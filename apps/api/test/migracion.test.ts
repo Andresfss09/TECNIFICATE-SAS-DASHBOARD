@@ -41,7 +41,7 @@ describe('De la fase 2 a la fase 3', () => {
     });
 
     /* Arranque de la fase 3 */
-    assert.deepEqual(await migrar(db), ['002']);
+    assert.deepEqual(await migrar(db), ['002', '003']);
     assert.deepEqual((await leerTablero(db, id)).tablero, original);
     const admin = await crearAdministradorSiFalta(db, { correo: 'cio@empresa.co', nombre: 'CIO', clave: 'Fase-Tres-2026' });
     assert.deepEqual(admin, { correo: 'cio@empresa.co', claveGenerada: null });

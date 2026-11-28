@@ -1,28 +1,27 @@
 /**
- * Rutas de la aplicación.
- *
- *   /entrar                      iniciar sesión
- *   /t/:tableroId/:vista         una vista de un tablero (?mes=12&ciclo=3&esc=pes)
- *   /cuenta                      mi cuenta y contraseña
- *   /usuarios                    administración de usuarios (CIO)
- *   /historial                   historial de toda la aplicación
+ * Rutas de la aplicación unificada: Estrategia TI/PETI (36 meses), Evaluador IA (OCDE · USC)
+ * y Operación SGIA en tiempo real.
  */
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { useTableros } from './api/consultas';
 import { Cargando } from './componentes/ui';
 import { MarcoSimple, MarcoTablero, PantallaError } from './marco/Marco';
 import { ultimoTablero } from './marco/tema';
-import { CambiarClave } from './paginas/Cuenta';
+import { Arquitectura } from './paginas/Arquitectura';
 import { Contexto } from './paginas/Contexto';
-import { Cuenta } from './paginas/Cuenta';
+import { CambiarClave, Cuenta } from './paginas/Cuenta';
 import { Datos } from './paginas/Datos';
+import { DatosSgia } from './paginas/DatosSgia';
 import { Entrar } from './paginas/Entrar';
+import { EquidadNormas } from './paginas/EquidadNormas';
+import { EvaluadorIA } from './paginas/EvaluadorIA';
 import { HistorialGlobal, HistorialTablero } from './paginas/Historial';
 import { Madurez } from './paginas/Madurez';
 import { Portafolio } from './paginas/Portafolio';
 import { Resumen } from './paginas/Resumen';
 import { Riesgos } from './paginas/Riesgos';
 import { Scorecard } from './paginas/Scorecard';
+import { SistemasIA } from './paginas/SistemasIA';
 import { Usuarios } from './paginas/Usuarios';
 import { useSesion } from './sesion/Sesion';
 
@@ -68,6 +67,11 @@ export function Aplicacion() {
           <Route path="madurez" element={<Madurez />} />
           <Route path="portafolio" element={<Portafolio />} />
           <Route path="riesgos" element={<Riesgos />} />
+          <Route path="evaluador-ia" element={<EvaluadorIA />} />
+          <Route path="cumplimiento-ia" element={<EquidadNormas />} />
+          <Route path="sistemas-ia" element={<SistemasIA />} />
+          <Route path="datos-sgia" element={<DatosSgia />} />
+          <Route path="arquitectura" element={<Arquitectura />} />
           <Route path="contexto" element={<Contexto />} />
           <Route path="datos" element={<Datos />} />
           <Route path="historial" element={<HistorialTablero />} />

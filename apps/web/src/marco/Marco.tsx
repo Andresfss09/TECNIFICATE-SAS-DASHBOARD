@@ -7,6 +7,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'reac
 import { descargarConToken, urlInforme } from '../api/archivos';
 import { ORIGEN_API } from '../api/cliente';
 import { revisionesPropias, useEscenarios, useEventosTablero, useSalud, useTablero, useTableros } from '../api/consultas';
+import { useEstadoSgia, useEventosSgia } from '../api/sgia';
 import { useAvisos } from '../componentes/Avisos';
 import { IconoAuto, IconoLuna, IconoSol } from '../componentes/Iconos';
 import { Cargando } from '../componentes/ui';
@@ -27,24 +28,34 @@ export const VISTAS = [
 
 const GRUPOS_NAV = [
   {
-    etiqueta: 'Dirección estratégica',
+    etiqueta: 'Dirección TI y PETI',
     rutas: [
       { id: 'resumen', nombre: 'Resumen', icono: 'M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z' },
       { id: 'scorecard', nombre: 'Scorecard BSC', icono: 'M4 19h16M7 16V9m5 7V5m5 11v-5' },
       { id: 'madurez', nombre: 'Madurez', icono: 'M12 3l9 4.5-9 4.5-9-4.5L12 3zm0 9l9 4.5-9 4.5-9-4.5 9-4.5z' },
       { id: 'portafolio', nombre: 'Portafolio', icono: 'M3 7h18v12H3V7zm5-3h8v3H8V4z' },
-    ],
-  },
-  {
-    etiqueta: 'Riesgos y contexto',
-    rutas: [
       { id: 'riesgos', nombre: 'Riesgos y brechas', icono: 'M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z' },
-      { id: 'contexto', nombre: 'Contexto', icono: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8' },
     ],
   },
   {
-    etiqueta: 'Operación e historial',
+    etiqueta: 'Evaluación IA (OCDE)',
     rutas: [
+      { id: 'evaluador-ia', nombre: 'Evaluador IA', icono: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9' },
+      { id: 'cumplimiento-ia', nombre: 'Equidad y normas', icono: 'M12 3v18M5 8h14M6 8l-2 5h4l-2-5zm12 0l-2 5h4l-2-5z' },
+    ],
+  },
+  {
+    etiqueta: 'Operación SGIA en vivo',
+    rutas: [
+      { id: 'sistemas-ia', nombre: 'Sistemas y deriva', icono: 'M3 12h4l3-7 4 14 3-7h4' },
+      { id: 'datos-sgia', nombre: 'Datos y decisiones', icono: 'M9 3h6v4H9V3zM4 17h6v4H4v-4zm10 0h6v4h-6v-4zM12 7v5m0 0H7v5m5-5h5v5' },
+      { id: 'arquitectura', nombre: 'Arquitectura', icono: 'M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4m-8 5l8-4M4 17l8 4 8-4' },
+    ],
+  },
+  {
+    etiqueta: 'Configuración y Auditoría',
+    rutas: [
+      { id: 'contexto', nombre: 'Contexto', icono: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8' },
       { id: 'datos', nombre: 'Datos', icono: 'M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zm0 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6' },
       { id: 'historial', nombre: 'Historial', icono: 'M7 3h10l3 3v15H4V3h3zm2 7h6m-6 4h6m-6 4h4' },
     ],
@@ -57,10 +68,17 @@ const TITULO_VISTA: Record<string, string> = {
   madurez: 'Madurez digital',
   portafolio: 'Portafolio del PETI',
   riesgos: 'Riesgos y brechas',
+  'evaluador-ia': 'Evaluador IA (OCDE · USC)',
+  'cumplimiento-ia': 'Equidad y normas IA',
+  'sistemas-ia': 'Sistemas y deriva en vivo',
+  'datos-sgia': 'Decisiones SGIA y datos PII',
+  arquitectura: 'Arquitectura unificada',
   contexto: 'Contexto estratégico',
   datos: 'Datos y método',
-  historial: 'Historial de cambios',
+  historial: 'Historial y bitácora',
 };
+
+const RUTAS_SIN_RIEL = new Set(['evaluador-ia', 'cumplimiento-ia', 'sistemas-ia', 'datos-sgia', 'arquitectura']);
 
 function iconoSvg(d: string) {
   return (
@@ -315,8 +333,14 @@ export function MarcoTablero() {
   const { tableroId } = useParams();
   const q = useTablero(tableroId);
   const esc = useEscenarios(tableroId);
+  const sgia = useEstadoSgia(!!q.data);
   const salud = useSalud();
-  const { estado: sseEstado, ultimoPulso } = useEventosTablero(tableroId);
+  const { estado: sseTablero, ultimoPulso: pulsoTablero } = useEventosTablero(tableroId);
+  const { estado: sseSgia, ultimoPulso: pulsoSgia } = useEventosSgia(!!q.data);
+  const sseEstado = sseTablero === 'en_vivo' || sseSgia === 'en_vivo' ? 'en_vivo' : sseTablero;
+  const ultimoPulso = pulsoSgia && (!pulsoTablero || pulsoSgia > pulsoTablero) ? pulsoSgia : pulsoTablero;
+  const pendientesSgia = sgia.data ? sgia.data.decisiones.filter((d) => d.estado === 'pendiente').length : 0;
+  const alertasSgia = sgia.data ? sgia.data.sistemas.filter((s) => s.estado === 'alerta').length : 0;
   const { pathname, search } = useLocation();
   const [simAbierto, setSimAbierto] = useState(false);
   const avisar = useAvisos();
@@ -361,12 +385,25 @@ export function MarcoTablero() {
             {GRUPOS_NAV.map((g) => (
               <div className="aside-grp" key={g.etiqueta}>
                 <div className="aside-grp-lbl">{g.etiqueta}</div>
-                {g.rutas.map((r) => (
-                  <NavLink key={r.id} to={`/t/${tableroId}/${r.id}${search}`}>
-                    {iconoSvg(r.icono)}
-                    <span>{r.nombre}</span>
-                  </NavLink>
-                ))}
+                {g.rutas.map((r) => {
+                  const badge =
+                    r.id === 'datos-sgia' && pendientesSgia > 0
+                      ? { n: pendientesSgia, alerta: false }
+                      : r.id === 'sistemas-ia' && alertasSgia > 0
+                        ? { n: alertasSgia, alerta: true }
+                        : null;
+                  return (
+                    <NavLink key={r.id} to={`/t/${tableroId}/${r.id}${search}`}>
+                      {iconoSvg(r.icono)}
+                      <span>{r.nombre}</span>
+                      {badge && (
+                        <span className={`aside-badge ${badge.alerta ? 'alert' : ''}`} aria-hidden="true">
+                          {badge.n}
+                        </span>
+                      )}
+                    </NavLink>
+                  );
+                })}
               </div>
             ))}
           </nav>
@@ -412,11 +449,15 @@ export function MarcoTablero() {
             </div>
           </header>
 
-          <div className="stick">
-            <Riel simAbierto={simAbierto} alternarSim={() => setSimAbierto((s) => !s)} />
-          </div>
+          {!RUTAS_SIN_RIEL.has(segmento) && (
+            <>
+              <div className="stick">
+                <Riel simAbierto={simAbierto} alternarSim={() => setSimAbierto((s) => !s)} />
+              </div>
 
-          {simAbierto && <Simulador />}
+              {simAbierto && <Simulador />}
+            </>
+          )}
 
           <main className="wrap" id="contenido">
             <div className="print-letterhead">

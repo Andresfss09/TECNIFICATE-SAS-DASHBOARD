@@ -17,6 +17,7 @@ trae el guion de sustentación.
 | 3 | Usuarios, roles e historial de cambios | Lista |
 | 4 | Interfaz web conectada a la API | Lista |
 | 5 | Informe en PDF, importación desde Excel y documentación final | Lista |
+| 6 | Unificación corporativa: Evaluador IA (OCDE · USC) + Consola SGIA en vivo + esquema `sgia` | Lista |
 
 ## Requisitos
 
@@ -169,8 +170,9 @@ tecnificate-cio/
 
 ## Arquitectura en tiempo real y despliegue (Render y Vercel)
 
-- **Sincronización en vivo (SSE)**: la ruta `GET /api/v1/tableros/:tableroId/eventos` emite actualizaciones inmediatas al guardar cambios en mediciones, indicadores, acciones, parámetros o riesgos, sincronizando automáticamente clientes concurrentes mediante `EventSource` e invalidación reactiva en TanStack Query.
-- **Backend y PostgreSQL en Render**: el archivo `render.yaml` define el servicio web Node (`@tecnificate/api`) junto con la base PostgreSQL administrada (`tecnificate-cio-db`), migraciones automáticas, carga inicial de demostración (`SEMBRAR_DEMO=true`) y verificación de salud en `/api/v1/salud`.
+- **Consola unificada (TI · Datos · IA)**: integra en una sola plataforma el tablero estratégico PETI/BSC a 36 meses (esquema `public`), el Evaluador de Gobernanza de IA de 30 preguntas (OCDE · USC · CONPES 4144) y la Consola SGIA operativa en esquema PostgreSQL dedicado (`sgia` en `003_sgia_y_evaluador.sql`: inventario `SIA-01..04`, telemetría continua, deriva PSI ≥ 0,25 con recalibración automática, catálogo PII Ley 1581, matriz Fairlearn/EU AI Act, mapa NIST AI RMF 5×5, decisiones ejecutivas y bitácora criptográfica encadenada SHA-256).
+- **Sincronización en vivo (SSE)**: tanto `GET /api/v1/tableros/:tableroId/eventos` como `GET /api/v1/sgia/eventos` transmiten actualizaciones y telemetría reactiva cada 5 s por `EventSource` hacia clientes concurrentes con TanStack Query.
+- **Backend y PostgreSQL en Render**: el archivo `render.yaml` define el servicio web Node (`@tecnificate/api`) junto con la base PostgreSQL administrada (`tecnificate-cio-db`), migraciones automáticas, carga inicial de demostración (`USUARIOS_DEMO=true`, `SEMBRAR_DEMO=true`) y verificación de salud en `/api/v1/salud`.
 - **Frontend en Vercel (o integrado en Render)**: `apps/web/vercel.json` configura el enrutamiento SPA de la consola web. Al desplegar por separado en Vercel, defina `VITE_API_URL` en el frontend (por ejemplo `https://<tu-api>.onrender.com/api/v1`) y `CORS_ORIGIN` en el backend de Render con el dominio de Vercel.
 
 ## Documentación

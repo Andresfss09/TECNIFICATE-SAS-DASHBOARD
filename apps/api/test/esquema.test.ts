@@ -30,7 +30,7 @@ describe('Migraciones', () => {
   it('se aplican una sola vez: la segunda corrida no hace nada', async () => {
     assert.deepEqual(await migrar(db), []);
     const r = await db.query<{ version: string }>('select version from esquema_migracion');
-    assert.deepEqual(r.rows.map((x) => x.version), ['001', '002']);
+    assert.deepEqual(r.rows.map((x) => x.version), ['001', '002', '003']);
   });
 
   it('crean las 17 tablas del modelo, las 3 de seguridad y la de control de migraciones', async () => {

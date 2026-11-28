@@ -124,6 +124,19 @@ export const POLITICA: Record<string, Regla> = {
   [`GET ${T}/informe.pdf`]: p('tablero:leer'),
   [`GET ${T}/plantilla.xlsx`]: p('tablero:leer'),
   [`POST ${T}/importar-excel`]: p('seguimiento:registrar'),
+
+  /* SGIA (Sistemas de IA, telemetría SSE, datos PII, equidad, decisiones SHA-256) y Evaluador IA */
+  'GET /sgia/estado': p('tablero:leer'),
+  'GET /sgia/eventos': p('tablero:leer'),
+  'PATCH /sgia/sistemas/:codigo/respaldo': p('plan:editar'),
+  'POST /sgia/simular-deriva': p('plan:editar'),
+  'POST /sgia/datos/escanear': p('plan:editar'),
+  'POST /sgia/decisiones': p('plan:editar'),
+  'POST /sgia/decisiones/:codigo/aprobar': p('plan:editar'),
+  'POST /sgia/decisiones/:codigo/rechazar': p('plan:editar'),
+  'PUT /sgia/evaluador': p('seguimiento:registrar'),
+  'GET /sgia/bitacora/verificar': p('historial:leer'),
+  'GET /sgia/bitacora.csv': p('historial:leer'),
 };
 
 /** Clave de la política para una ruta: HEAD usa la regla de GET. */

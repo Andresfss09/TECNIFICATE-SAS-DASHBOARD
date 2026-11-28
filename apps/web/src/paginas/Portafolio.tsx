@@ -2,6 +2,7 @@
 import { cassidy, estadoAccion, extensionAccion, nf, REFERENCIA, type Accion, type Proyecto } from '@tecnificate/engine';
 import { useState } from 'react';
 import { useEditar } from '../api/consultas';
+import { useEstadoSgia } from '../api/sgia';
 import { Dialogo } from '../componentes/Dialogo';
 import { Campo, cambiados, EntradaNumero, ErrorFormulario, Pie, useEnvio } from '../componentes/Formulario';
 import { GraficoLineas, topeRedondo } from '../componentes/Grafico';
@@ -128,6 +129,7 @@ function DialogoObjetivos({ alCerrar }: { alCerrar: () => void }) {
 
 export function Portafolio() {
   const c = useCorte();
+  const sgia = useEstadoSgia();
   const { tablero: t, R, mes } = c;
   const { puede } = useSesion();
   const etiquetaMes = useEtiquetaMes();
@@ -329,6 +331,46 @@ export function Portafolio() {
             </div>
           </div>
         </Tarjeta>
+        {sgia.data && (
+          <Tarjeta ancho={12} titulo="Hoja de ruta de cierre de brechas de gobernanza de IA a 18 meses" pista="Iniciativas ACT-01 a ACT-07 articuladas al presupuesto PETI (USD 3.300) y a las 30 preguntas del Evaluador OCDE.">
+            <div className="scroll-x">
+              <table className="t">
+                <thead>
+                  <tr>
+                    <th>Horizonte</th>
+                    <th>Código</th>
+                    <th>Iniciativa estratégica</th>
+                    <th>Marcos</th>
+                    <th>Preguntas</th>
+                    <th>Entregable</th>
+                    <th className="n">USD</th>
+                    <th>Responsable</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sgia.data.hojaRutaIa.map((item) => (
+                    <tr key={item.codigo}>
+                      <td style={{ whiteSpace: 'nowrap' }}>{item.horizonte}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <b className="kid">{item.codigo}</b>
+                      </td>
+                      <td>
+                        <b>{item.iniciativa}</b>
+                      </td>
+                      <td className="mut">{item.marcos}</td>
+                      <td className="mut">{item.preguntas}</td>
+                      <td className="mut">{item.entregable}</td>
+                      <td className="n">
+                        <b>{item.usd}</b>
+                      </td>
+                      <td className="mut">{item.responsable}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Tarjeta>
+        )}
       </div>
       {dlg?.tipo === 'accion' && <DialogoAccion a={dlg.a} alCerrar={() => setDlg(null)} />}
       {dlg?.tipo === 'proyecto' && <DialogoProyecto p={dlg.p} alCerrar={() => setDlg(null)} />}

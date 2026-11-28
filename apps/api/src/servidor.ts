@@ -10,7 +10,9 @@ import { cargarArchivoEnv, leerConfiguracion, ocultarClave } from './config.js';
 import { conectar, pgliteSinCrear } from './db/cliente.js';
 import { migrar } from './db/migrar.js';
 import { sembrarSiVacia } from './sembrar.js';
+import { sembrarSgiaSiVacio } from './repos/sgia.js';
 import { CLAVE_DEMO, crearAdministradorSiFalta, crearUsuariosDemo } from './seguridad/arranque.js';
+import { detenerSimuladorSgia, iniciarSimuladorSgia } from './servicios/sgiaSimulador.js';
 
 async function principal(): Promise<void> {
   const conEnv = cargarArchivoEnv();
@@ -44,6 +46,8 @@ async function principal(): Promise<void> {
     const id = await sembrarSiVacia(db);
     if (id) app.log.info(`Base vacía: se creó el tablero del caso TECNIFICATE (${id})`);
   }
+  await sembrarSgiaSiVacio(db);
+  iniciarSimuladorSgia(db, 5000);
   /* Primero los de demostración: si existen, el CIO de demostración es el administrador */
   if (cfg.usuariosDemo) {
     const demo = await crearUsuariosDemo(db);
@@ -64,6 +68,7 @@ async function principal(): Promise<void> {
     if (cerrando) return;
     cerrando = true;
     app.log.info(`${senal} recibida: cerrando`);
+    detenerSimuladorSgia();
     await app.close();
     await db.cerrar();
     process.exit(0);

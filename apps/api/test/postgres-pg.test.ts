@@ -51,7 +51,7 @@ describe('Driver pg contra un servidor PostgreSQL por TCP', () => {
   it('la API informa que usa PostgreSQL por red', async () => {
     const r = await E.pedir('GET', '/api/v1/salud');
     assert.equal(r.cuerpo.baseDatos.motor, 'postgres');
-    assert.deepEqual(r.cuerpo.baseDatos.migraciones, ['001', '002']);
+    assert.deepEqual(r.cuerpo.baseDatos.migraciones, ['001', '002', '003']);
   });
 
   it('el caso base va y vuelve idéntico, con montos numeric convertidos a número', async () => {

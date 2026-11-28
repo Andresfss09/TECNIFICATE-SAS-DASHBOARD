@@ -2,6 +2,7 @@
 import { indiceEvaluacion, nf, nombreNivel, principiosIso, REFERENCIA, type Criterio, type PrincipioIso } from '@tecnificate/engine';
 import { useState } from 'react';
 import { useEditar } from '../api/consultas';
+import { calcularEvaluadorIa, useEstadoSgia } from '../api/sgia';
 import type { ClavePermiso } from '../api/permisos';
 import { Dialogo } from '../componentes/Dialogo';
 import { Campo, cambiados, EntradaNumero, ErrorFormulario, Pie, useEnvio } from '../componentes/Formulario';
@@ -245,6 +246,10 @@ export function Madurez() {
   const iso = principiosIso(t, R, mes);
   const puedeAlgo = puede('seguimiento:registrar') || puede('plan:editar') || puede('gobierno:editar');
   const pos = (v: number) => `${(v / 5) * 100}%`;
+  const sgia = useEstadoSgia();
+  const aigeScore = sgia.data
+    ? calcularEvaluadorIa(sgia.data.preguntasEvaluador, sgia.data.evaluador.respuestas, sgia.data.evaluador.sector).global
+    : null;
 
   return (
     <>
@@ -375,6 +380,46 @@ export function Madurez() {
           {!iso.length && <Vacio>Sin datos.</Vacio>}
         </Tarjeta>
         <Diagnostico />
+        {sgia.data && (
+          <Tarjeta ancho={12} titulo="Consolidado de instrumentos de madurez (TI · Datos · IA)" pista="Articulación entre EIS 38500, Balanced Scorecard, Evaluador IA OCDE, Readia, Oxford Insights e ISO/IEC 42001.">
+            <div className="scroll-x">
+              <table className="t">
+                <thead>
+                  <tr>
+                    <th>Dominio e instrumento</th>
+                    <th className="n">Línea base</th>
+                    <th className="n">Actual</th>
+                    <th className="n">Meta</th>
+                    <th style={{ minWidth: 160 }}>Cierre de brecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sgia.data.consolidado.map((ins) => {
+                    const actual = ins.key === 'aige' && aigeScore != null ? aigeScore : ins.current;
+                    const cierre = Math.max(0, Math.min(100, ((actual - ins.baseline) / Math.max(1, ins.target - ins.baseline)) * 100));
+                    return (
+                      <tr key={ins.key}>
+                        <td>
+                          <b>{ins.framework}</b>
+                          <span className="kind">{ins.instrument}</span>
+                        </td>
+                        <td className="n">{nf(ins.baseline, 1)} %</td>
+                        <td className="n">
+                          <b>{nf(actual, 2)} %</b>
+                        </td>
+                        <td className="n">{nf(ins.target, 1)} %</td>
+                        <td>
+                          <Barra valor={cierre} etiqueta={`${ins.framework}: ${nf(cierre, 0)} % de cierre hacia la meta`} />
+                          <span className="kind">{Math.round(cierre)} % hacia la meta</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Tarjeta>
+        )}
       </div>
       {editando && <DialogoCriterio key={crit.id} c={crit} alCerrar={() => setEditando(false)} />}
     </>

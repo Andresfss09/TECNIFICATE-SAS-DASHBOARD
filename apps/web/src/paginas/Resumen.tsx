@@ -1,6 +1,8 @@
 /** Resumen para la dirección: el estado del gobierno de TI al corte, con alertas, salud y trayectoria. */
 import { alertas, cambios, conteo, ETIQUETA_ESTADO, fecha, formatoIndicador, hitos, nf, nombreEscenario, nombreNivel, REFERENCIA, textoMeta, type Perspectiva } from '@tecnificate/engine';
+import { calcularEvaluadorIa, useEstadoSgia } from '../api/sgia';
 import { GraficoLineas } from '../componentes/Grafico';
+import { MiniSparkline } from '../componentes/GraficoSgia';
 import { Apilada, COLOR_ESTADO, COLOR_PERSPECTIVA, DeltaPlan, Encabezado, LeyendaEstados, Pill, Tarjeta, Vacio } from '../componentes/ui';
 import { CICLOS, useCorte } from '../estado/corte';
 import { plural, useEtiquetaMes, useIr } from './comun';
@@ -21,6 +23,14 @@ export function Resumen() {
   const al = alertas(t, R, mes);
   const ch = cambios(t, R, mes, c.ciclo);
   const hi = hitos(t, R, mes, c.ciclo);
+  const sgia = useEstadoSgia();
+  const evalResumen = sgia.data
+    ? calcularEvaluadorIa(sgia.data.preguntasEvaluador, sgia.data.evaluador.respuestas, sgia.data.evaluador.sector)
+    : null;
+  const pendientesSgia = sgia.data ? sgia.data.decisiones.filter((d) => d.estado === 'pendiente').length : 0;
+  const sia01 = sgia.data?.sistemas.find((s) => s.codigo === 'SIA-01') ?? sgia.data?.sistemas[0];
+  const sia01Pts = sgia.data && sia01 ? sgia.data.telemetria[sia01.codigo] ?? [] : [];
+  const brechaMaxEq = sgia.data?.equidad.length ? Math.max(...sgia.data.equidad.map((e) => e.actual)) : 0;
 
   const tiles = [
     { v: 'madurez', l: 'Madurez digital', val: <>{nf(mad.general, 2)}<small> / 5</small></>, pie: <>{nombreNivel(mad.general)}<DeltaPlan valor={mad.general} plan={RP.madurez[mes]!.general} decimales={2} /></> },
@@ -157,6 +167,56 @@ export function Resumen() {
             <Vacio>No quedan hitos en el horizonte del plan.</Vacio>
           )}
         </Tarjeta>
+
+        {sgia.data && evalResumen && (
+          <Tarjeta
+            ancho={12}
+            titulo="Ecosistema unificado: Evaluador IA (OCDE · USC) y Operación SGIA en tiempo real"
+            pista="Puente en vivo hacia los módulos de diagnóstico de IA, telemetría de modelos, autorizaciones ejecutivas y equidad Fairlearn."
+          >
+            <div className="tiles-4">
+              <div className="metric">
+                <span className="lbl">Evaluador IA (30 preguntas)</span>
+                <b className="val">{nf(evalResumen.global, 2)} %</b>
+                <span className="ft">
+                  Nivel {evalResumen.indiceNivel} ({evalResumen.nivel[1]}) · Sector {sgia.data.evaluador.sector.toLowerCase()}
+                </span>
+                <button className="btn sm" style={{ marginTop: 6, alignSelf: 'flex-start' }} onClick={() => ir('evaluador-ia')}>
+                  Abrir evaluador IA
+                </button>
+              </div>
+              <div className="metric">
+                <span className="lbl">Sistemas de IA en vivo (SSE)</span>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <b className="val">{sgia.data.sistemas.length} activos</b>
+                  <MiniSparkline valores={sia01Pts.slice(-18).map((pt) => pt.precisionPct)} />
+                </div>
+                <span className="ft">
+                  {sia01?.codigo ?? 'SIA-01'}: {sia01?.precisionPct != null ? `${nf(sia01.precisionPct, 1)} %` : 'Respaldo'} · PSI {sia01?.derivaPsi != null ? nf(sia01.derivaPsi, 3) : '—'}
+                </span>
+                <button className="btn sm" style={{ marginTop: 6, alignSelf: 'flex-start' }} onClick={() => ir('sistemas-ia')}>
+                  Ver telemetría y SHAP
+                </button>
+              </div>
+              <div className="metric">
+                <span className="lbl">Decisiones SGIA y datos PII</span>
+                <b className="val">{pendientesSgia} pendientes</b>
+                <span className="ft">{sgia.data.conjuntosDatos.length} fuentes Ley 1581 · 0 hallazgos PII</span>
+                <button className="btn sm" style={{ marginTop: 6, alignSelf: 'flex-start' }} onClick={() => ir('datos-sgia')}>
+                  Revisar decisiones y PII
+                </button>
+              </div>
+              <div className="metric">
+                <span className="lbl">Equidad territorial (Fairlearn)</span>
+                <b className="val">{nf(brechaMaxEq, 1)} %</b>
+                <span className="ft">Brecha rural–urbana (límite máximo: 5,0 %)</span>
+                <button className="btn sm" style={{ marginTop: 6, alignSelf: 'flex-start' }} onClick={() => ir('cumplimiento-ia')}>
+                  Ver equidad y normas
+                </button>
+              </div>
+            </div>
+          </Tarjeta>
+        )}
       </div>
     </>
   );

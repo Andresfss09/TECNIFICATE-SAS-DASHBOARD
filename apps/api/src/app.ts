@@ -36,6 +36,7 @@ import { rutasEventos } from './rutas/eventos.js';
 import { rutasExcel } from './rutas/excel.js';
 import { rutasRiesgos } from './rutas/riesgos.js';
 import { rutasSistema } from './rutas/sistema.js';
+import { rutasSgia } from './rutas/sgia.js';
 import { rutasTableros } from './rutas/tableros.js';
 import { LimiteIntentos } from './seguridad/limite.js';
 import { ROLES, quienesPueden, tienePermiso } from './seguridad/permisos.js';
@@ -369,6 +370,7 @@ export async function construirApp(o: OpcionesApp): Promise<App> {
         rutasEventos,
         rutasReportes,
         rutasExcel,
+        rutasSgia,
       ]) {
         registrar(a);
       }
