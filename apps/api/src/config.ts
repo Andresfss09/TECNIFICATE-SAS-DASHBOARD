@@ -22,6 +22,8 @@ export interface Configuracion {
   usuariosDemo: boolean;
   /** Carpeta de la interfaz web compilada; null si no se sirve. */
   web: string | null;
+  /** Orígenes permitidos para CORS (por ejemplo, frontend separado en Vercel). */
+  corsOrigen: string[];
   /**
    * Si la API está detrás de un proxy (Render, Nginx…): confiar en sus cabeceras
    * X-Forwarded-* para saber la IP real de quien pide y si llegó por HTTPS.
@@ -64,6 +66,10 @@ export function leerConfiguracion(env: NodeJS.ProcessEnv = process.env): Configu
     },
     usuariosDemo: booleano(env.USUARIOS_DEMO, false),
     web: env.WEB_DIR === '' ? null : env.WEB_DIR?.trim() || WEB_POR_DEFECTO,
+    corsOrigen: (env.CORS_ORIGIN ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
     confiarEnProxy: booleano(env.TRUST_PROXY, false),
   };
 }

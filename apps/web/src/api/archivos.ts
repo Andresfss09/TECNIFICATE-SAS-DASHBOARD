@@ -1,6 +1,6 @@
 /** Direcciones de los archivos que genera la API: informe PDF, plantilla de Excel, respaldos. */
 import type { Escenario } from '@tecnificate/engine';
-import { BASE } from './cliente';
+import { BASE, ORIGEN_API, tokenSesion } from './cliente';
 
 export interface CorteInforme {
   mes: number;
@@ -33,6 +33,22 @@ export function urlInforme(tableroId: string, c: CorteInforme): string {
 }
 
 export const urlPlantilla = (tableroId: string) => `${BASE}/tableros/${tableroId}/plantilla.xlsx`;
+
+/** Descarga autenticada con Bearer cuando el frontend apunta a un dominio distinto (Vercel -> Render). */
+export async function descargarConToken(url: string, nombre: string): Promise<void> {
+  const token = tokenSesion();
+  const r = await fetch(url, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+    credentials: ORIGEN_API ? 'omit' : 'same-origin',
+  });
+  if (!r.ok) throw new Error(`No fue posible descargar el archivo (${r.status})`);
+  const blobUrl = URL.createObjectURL(await r.blob());
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(blobUrl);
+}
 
 /** Contenido de un archivo en base64, para enviarlo dentro de un cuerpo JSON. */
 export function aBase64(archivo: Blob): Promise<string> {

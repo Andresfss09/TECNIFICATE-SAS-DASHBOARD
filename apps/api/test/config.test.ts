@@ -19,8 +19,14 @@ describe('Configuración', () => {
       admin: { correo: 'cio@tecnificate.local', nombre: 'Administrador (CIO)' },
       usuariosDemo: false,
       web: WEB_POR_DEFECTO,
+      corsOrigen: [],
       confiarEnProxy: false,
     });
+  });
+
+  it('CORS_ORIGIN: acepta lista separada por comas y comodín', () => {
+    assert.deepEqual(leerConfiguracion({ CORS_ORIGIN: 'https://a.vercel.app, https://b.vercel.app' }).corsOrigen, ['https://a.vercel.app', 'https://b.vercel.app']);
+    assert.deepEqual(leerConfiguracion({ CORS_ORIGIN: '*' }).corsOrigen, ['*']);
   });
 
   it('TRUST_PROXY: confiar o no en el proxy', () => {

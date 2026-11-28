@@ -6,7 +6,28 @@
  *   el tablero, la API responde 412 y la interfaz recarga antes de seguir.
  * - Todos los errores llegan como `ErrorApi`, con el código y el mensaje de la API.
  */
-export const BASE = '/api/v1';
+export const ORIGEN_API = ((import.meta.env?.VITE_API_URL as string | undefined) ?? '').replace(/\/$/, '');
+export const BASE = `${ORIGEN_API}/api/v1`;
+const CLAVE_TOKEN = 'tecnificate.cio.token';
+
+export function tokenSesion(): string | null {
+  if (!ORIGEN_API) return null;
+  try {
+    return sessionStorage.getItem(CLAVE_TOKEN);
+  } catch {
+    return null;
+  }
+}
+
+export function guardarTokenSesion(token: string | null): void {
+  if (!ORIGEN_API) return;
+  try {
+    if (token) sessionStorage.setItem(CLAVE_TOKEN, token);
+    else sessionStorage.removeItem(CLAVE_TOKEN);
+  } catch {
+    /* entorno sin almacenamiento */
+  }
+}
 
 export interface DetalleError {
   campo: string;
@@ -76,6 +97,8 @@ export interface OpcionesPedido {
 
 export async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, o: OpcionesPedido = {}): Promise<Respuesta<T>> {
   const cabeceras: Record<string, string> = { accept: 'application/json' };
+  const token = tokenSesion();
+  if (token) cabeceras.authorization = `Bearer ${token}`;
   if (cuerpo !== undefined) cabeceras['content-type'] = 'application/json';
   if (o.revision !== undefined) cabeceras['if-match'] = `"${o.revision}"`;
   let r: Response;
@@ -84,7 +107,7 @@ export async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, o
       method: metodo,
       headers: cabeceras,
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-      credentials: 'same-origin',
+      credentials: ORIGEN_API ? 'omit' : 'same-origin',
       signal: o.senal,
     });
   } catch (e) {

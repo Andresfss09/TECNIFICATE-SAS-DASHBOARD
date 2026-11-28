@@ -10,7 +10,7 @@
     "start": "node dist/servidor.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --conditions=source --import tsx --test \"test/**/*.test.ts\"",
+    "test": "node --conditions=source --import tsx --test --test-concurrency=2 \"test/**/*.test.ts\"",
     "db:migrar": "node --conditions=source --import tsx src/tareas.ts migrar",
     "db:sembrar": "node --conditions=source --import tsx src/tareas.ts sembrar",
     "db:demo": "node --conditions=source --import tsx src/tareas.ts demo"

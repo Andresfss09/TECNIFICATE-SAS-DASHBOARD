@@ -32,6 +32,7 @@ async function principal(): Promise<void> {
     registro: { level: cfg.nivelRegistro },
     documentacion: cfg.documentacion,
     web: cfg.web,
+    corsOrigen: cfg.corsOrigen,
     confiarEnProxy: cfg.confiarEnProxy,
   });
   if (conEnv) app.log.info('Variables leídas del archivo .env');

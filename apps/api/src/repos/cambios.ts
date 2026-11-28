@@ -6,6 +6,7 @@ import type { Consultor, Db } from '../db/cliente.js';
 import { diferencias, resumir, type Cambio, type Foto } from '../auditoria/diferencias.js';
 import { registrar, type Autor } from '../auditoria/registro.js';
 import { ErrorApi, noEncontrado } from '../errores.js';
+import { emitirCambioTablero } from '../servicios/eventos.js';
 import { listarEscenarios, paraMotor } from './escenarios.js';
 import { leerTablero } from './tableros.js';
 
@@ -36,7 +37,7 @@ export async function modificarTablero<T>(
   autor: Autor,
   cambio: (tx: Consultor) => Promise<T>,
 ): Promise<{ valor: T; revision: number; cambios: Cambio[] }> {
-  return db.transaccion(async (tx) => {
+  const res = await db.transaccion(async (tx) => {
     const r = await tx.query<{ revision: number }>('select revision from tablero where id = $1 for update', [id]);
     if (!r.rows.length) throw noEncontrado('El tablero');
     const actual = r.rows[0]!.revision;
@@ -52,14 +53,17 @@ export async function modificarTablero<T>(
     const u = await tx.query<{ revision: number }>('update tablero set revision = revision + 1, actualizado_en = now() where id = $1 returning revision', [id]);
     const revision = u.rows[0]!.revision;
     const cambios = diferencias(antes, despues);
+    const resumen = resumir(autor.descripcion, cambios);
     await registrar(tx, autor, {
       tipo: 'cambio',
       tableroId: id,
       tableroNombre: despues.nombre,
-      resumen: resumir(autor.descripcion, cambios),
+      resumen,
       cambios,
       revision,
     });
-    return { valor, revision, cambios };
+    return { valor, revision, cambios, resumen };
   });
+  emitirCambioTablero({ tableroId: id, revision: res.revision, resumen: res.resumen, autor: autor.nombre || 'Usuario' });
+  return { valor: res.valor, revision: res.revision, cambios: res.cambios };
 }

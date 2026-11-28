@@ -4,9 +4,9 @@
  * 15 segundos, así los cambios de otras personas aparecen sin recargar la página.
  */
 import { QueryClient, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAvisos } from '../componentes/Avisos';
-import { api, ErrorApi, pedir } from './cliente';
+import { api, BASE, ErrorApi, pedir, tokenSesion } from './cliente';
 import type { EscenarioGuardado, InfoTablero, MedicionGuardada, PaginaHistorial, Salud, TableroCompleto, Usuario, Yo } from './tipos';
 
 export const clienteConsultas = new QueryClient({
@@ -129,4 +129,81 @@ export function useEditar(tableroId: string | undefined) {
     },
     [qc, tableroId, avisar],
   );
+}
+
+export type EstadoStream = 'conectando' | 'en_vivo' | 'reconectando';
+
+/**
+ * Suscripción SSE en tiempo real al tablero activo. Refresca al instante las consultas
+ * cuando otro usuario guarda un cambio sin esperar al sondeo periódico.
+ */
+export function useEventosTablero(tableroId: string | undefined) {
+  const qc = useQueryClient();
+  const [estado, setEstado] = useState<EstadoStream>('conectando');
+  const [ultimoPulso, setUltimoPulso] = useState<Date | null>(null);
+
+  useEffect(() => {
+    if (!tableroId || typeof EventSource === 'undefined') return;
+    setEstado('conectando');
+    const token = tokenSesion();
+    const qs = token ? `?token=${encodeURIComponent(token)}` : '';
+    const es = new EventSource(`${BASE}/tableros/${tableroId}/eventos${qs}`);
+
+    let pendiente = false;
+    const recargar = () => {
+      pendiente = false;
+      void Promise.all([
+        qc.invalidateQueries({ queryKey: ['tablero', tableroId] }),
+        qc.invalidateQueries({ queryKey: ['escenarios', tableroId] }),
+        qc.invalidateQueries({ queryKey: ['mediciones', tableroId] }),
+        qc.invalidateQueries({ queryKey: ['historial'] }),
+        qc.invalidateQueries({ queryKey: ['tableros'] }),
+      ]);
+    };
+
+    const marcarVivo = () => {
+      setEstado('en_vivo');
+      setUltimoPulso(new Date());
+    };
+    const alConectado = () => marcarVivo();
+    const alPulso = () => marcarVivo();
+    const alCambio = (ev: MessageEvent<string>) => {
+      marcarVivo();
+      try {
+        const d = JSON.parse(ev.data) as { revision?: number };
+        if (d.revision != null && revisionesPropias.has(`${tableroId}:${d.revision}`)) return;
+      } catch {
+        /* recargar de todas formas */
+      }
+      if (typeof document !== 'undefined' && document.querySelector('dialog[open]')) {
+        pendiente = true;
+        return;
+      }
+      recargar();
+    };
+
+    const observador =
+      typeof MutationObserver !== 'undefined' && typeof document !== 'undefined'
+        ? new MutationObserver(() => {
+            if (pendiente && !document.querySelector('dialog[open]')) recargar();
+          })
+        : null;
+    observador?.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+
+    es.onopen = marcarVivo;
+    es.onerror = () => setEstado('reconectando');
+    es.addEventListener('conectado', alConectado);
+    es.addEventListener('pulso', alPulso);
+    es.addEventListener('tablero_actualizado', alCambio);
+
+    return () => {
+      observador?.disconnect();
+      es.removeEventListener('conectado', alConectado);
+      es.removeEventListener('pulso', alPulso);
+      es.removeEventListener('tablero_actualizado', alCambio);
+      es.close();
+    };
+  }, [tableroId, qc]);
+
+  return { estado, ultimoPulso };
 }

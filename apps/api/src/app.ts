@@ -32,6 +32,7 @@ import { rutasIndicadores } from './rutas/indicadores.js';
 import { rutasMediciones } from './rutas/mediciones.js';
 import { rutasProyectos } from './rutas/proyectos.js';
 import { rutasReportes } from './rutas/reportes.js';
+import { rutasEventos } from './rutas/eventos.js';
 import { rutasExcel } from './rutas/excel.js';
 import { rutasRiesgos } from './rutas/riesgos.js';
 import { rutasSistema } from './rutas/sistema.js';
@@ -53,6 +54,8 @@ export interface OpcionesApp {
   documentacion?: boolean;
   /** Carpeta con la interfaz web compilada (apps/web/dist). Si existe, se sirve en la raíz. */
   web?: string | null;
+  /** Orígenes permitidos para CORS cuando el frontend corre en otro dominio (p. ej. Vercel). */
+  corsOrigen?: string[];
   /** Intentos fallidos de inicio de sesión permitidos por IP en la ventana (por defecto 20 en 15 minutos). */
   limiteIngreso?: { maximo: number; ventanaMs: number };
   /**
@@ -136,6 +139,37 @@ export async function construirApp(o: OpcionesApp): Promise<App> {
   app.decorate('limiteIngreso', new LimiteIntentos(o.limiteIngreso?.maximo, o.limiteIngreso?.ventanaMs));
   app.decorateRequest('sesion', null);
   await app.register(cookie);
+
+  const origenes = o.corsOrigen ?? [];
+  const origenPermitido = (req: FastifyRequest): string | null => {
+    if (!origenes.length) return null;
+    const orig = req.headers.origin;
+    if (!orig) return origenes.includes('*') ? '*' : null;
+    if (origenes.includes('*') || origenes.includes(orig)) return orig;
+    return null;
+  };
+  if (origenes.length) {
+    app.addHook('onRequest', async (req, reply) => {
+      const orig = origenPermitido(req);
+      if (orig) {
+        reply.header('access-control-allow-origin', orig);
+        reply.header('vary', 'Origin');
+        reply.header('access-control-expose-headers', 'ETag');
+      }
+    });
+    app.options('*', async (req, reply) => {
+      const orig = origenPermitido(req);
+      if (orig) {
+        reply.header('access-control-allow-origin', orig);
+        reply.header('vary', 'Origin');
+        reply.header('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        reply.header('access-control-allow-headers', 'Content-Type, Authorization, If-Match');
+        reply.header('access-control-expose-headers', 'ETag');
+        reply.header('access-control-max-age', '600');
+      }
+      return reply.status(204).send();
+    });
+  }
 
   /* Cabeceras de seguridad. Las respuestas de la API no se guardan en cachés: traen datos de una sesión */
   app.addHook('onSend', async (req, reply) => {
@@ -332,6 +366,7 @@ export async function construirApp(o: OpcionesApp): Promise<App> {
         rutasRiesgos,
         rutasEscenarios,
         rutasCalculos,
+        rutasEventos,
         rutasReportes,
         rutasExcel,
       ]) {

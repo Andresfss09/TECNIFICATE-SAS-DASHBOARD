@@ -7,7 +7,7 @@
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, cuandoSePierdaLaSesion, ErrorApi } from '../api/cliente';
+import { api, cuandoSePierdaLaSesion, ErrorApi, guardarTokenSesion } from '../api/cliente';
 import { useYo } from '../api/consultas';
 import type { ClavePermiso } from '../api/permisos';
 import type { Yo } from '../api/tipos';
@@ -34,6 +34,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     cuandoSePierdaLaSesion(() => {
+      guardarTokenSesion(null);
       if (!qc.getQueryData(['yo'])) return;
       setMotivo('Su sesión venció o se cerró. Inicie sesión de nuevo.');
       qc.setQueryData(['yo'], null);
@@ -43,7 +44,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const entrar = useCallback(
     async (correo: string, clave: string) => {
-      const r = await api.post<Yo>('/auth/sesion', { correo, clave }, { sinAvisar401: true });
+      const r = await api.post<Yo & { token?: string }>('/auth/sesion', { correo, clave }, { sinAvisar401: true });
+      guardarTokenSesion(r.datos.token ?? null);
       const yo = { usuario: r.datos.usuario, permisos: r.datos.permisos };
       setMotivo(null);
       qc.setQueryData(['yo'], yo);
@@ -58,6 +60,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     } catch (e) {
       if (!(e instanceof ErrorApi)) throw e;
     }
+    guardarTokenSesion(null);
     setMotivo(null);
     qc.clear();
     qc.setQueryData(['yo'], null);

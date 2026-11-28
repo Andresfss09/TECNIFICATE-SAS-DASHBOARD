@@ -54,7 +54,7 @@ El [manual de usuario](docs/manual-de-usuario.md) explica qué hace cada rol.
 Otros comandos:
 
 ```bash
-npm test           # las 343 pruebas del motor, la API y la interfaz (alrededor de un minuto)
+npm test           # las 348 pruebas del motor, la API y la interfaz
 npm run e2e        # las 31 pruebas en un navegador real (antes: npx playwright install chromium)
 npm run build      # compila el motor, la API y la interfaz
 npm start          # la versión compilada: interfaz y API en http://127.0.0.1:3000
@@ -166,6 +166,12 @@ tecnificate-cio/
   512 MB y un proxy con HTTPS delante. Ahí la aplicación usó unos 320 MB como máximo (con
   cinco informes, la plantilla y una importación), marcó la cookie Secure y registró la
   IP real. Sin crear la base en la compilación, el sistema la detuvo por memoria.
+
+## Arquitectura en tiempo real y despliegue (Render y Vercel)
+
+- **Sincronización en vivo (SSE)**: la ruta `GET /api/v1/tableros/:tableroId/eventos` emite actualizaciones inmediatas al guardar cambios en mediciones, indicadores, acciones, parámetros o riesgos, sincronizando automáticamente clientes concurrentes mediante `EventSource` e invalidación reactiva en TanStack Query.
+- **Backend y PostgreSQL en Render**: el archivo `render.yaml` define el servicio web Node (`@tecnificate/api`) junto con la base PostgreSQL administrada (`tecnificate-cio-db`), migraciones automáticas, carga inicial de demostración (`SEMBRAR_DEMO=true`) y verificación de salud en `/api/v1/salud`.
+- **Frontend en Vercel (o integrado en Render)**: `apps/web/vercel.json` configura el enrutamiento SPA de la consola web. Al desplegar por separado en Vercel, defina `VITE_API_URL` en el frontend (por ejemplo `https://<tu-api>.onrender.com/api/v1`) y `CORS_ORIGIN` en el backend de Render con el dominio de Vercel.
 
 ## Documentación
 

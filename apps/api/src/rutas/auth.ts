@@ -27,12 +27,16 @@ import { autorDe, errores } from './comun.js';
 
 export const COOKIE_SESION = 'tablero_sesion';
 
-/** Token de la petición: primero Authorization: Bearer, luego la cookie. */
+/** Token de la petición: primero Authorization: Bearer, luego query (?token= en SSE), luego cookie. */
 export function tokenDe(req: FastifyRequest): string | null {
   const h = req.headers.authorization;
   if (h) {
     const m = /^Bearer\s+([A-Za-z0-9_-]{20,200})\s*$/i.exec(h);
     return m ? m[1]! : null;
+  }
+  if (req.url.includes('/eventos')) {
+    const q = (req.query as { token?: string } | undefined)?.token;
+    if (q && /^[A-Za-z0-9_-]{20,200}$/.test(q)) return q;
   }
   return req.cookies?.[COOKIE_SESION] || null;
 }

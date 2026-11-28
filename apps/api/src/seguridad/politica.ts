@@ -115,6 +115,7 @@ export const POLITICA: Record<string, Regla> = {
   [`GET ${T}/corte`]: p('tablero:leer'),
   [`GET ${T}/resultado`]: p('tablero:leer'),
   [`GET ${T}/alertas`]: p('tablero:leer'),
+  [`GET ${T}/eventos`]: p('tablero:leer'),
   [`POST ${T}/simulaciones`]: p('tablero:leer'),
   [`GET ${T}/indicadores.csv`]: p('tablero:leer'),
 

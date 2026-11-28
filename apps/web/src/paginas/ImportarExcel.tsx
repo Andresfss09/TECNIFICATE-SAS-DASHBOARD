@@ -3,8 +3,8 @@
  * revisar la vista previa (qué cambia, qué filas tienen errores) y aplicar.
  */
 import { useRef, useState } from 'react';
-import { aBase64, urlPlantilla } from '../api/archivos';
-import { api, ErrorApi } from '../api/cliente';
+import { aBase64, descargarConToken, urlPlantilla } from '../api/archivos';
+import { api, ErrorApi, ORIGEN_API } from '../api/cliente';
 import { useEditar } from '../api/consultas';
 import { useAvisos } from '../componentes/Avisos';
 import { Pill, Tarjeta, Vacio } from '../componentes/ui';
@@ -95,7 +95,16 @@ export function ImportarExcel() {
       pista="Descargue la plantilla (trae las mediciones actuales y una lista de indicadores), llénela y súbala. Antes de guardar verá qué cambia; si una fila tiene errores, no se guarda nada."
     >
       <div className="ctl">
-        <a className="btn" href={urlPlantilla(id)} download>
+        <a
+          className="btn"
+          href={urlPlantilla(id)}
+          download
+          onClick={(e) => {
+            if (!ORIGEN_API) return;
+            e.preventDefault();
+            void descargarConToken(urlPlantilla(id), `plantilla-${id}.xlsx`).catch((err: Error) => avisar(err.message, 'error'));
+          }}
+        >
           Descargar plantilla (.xlsx)
         </a>
         <input
