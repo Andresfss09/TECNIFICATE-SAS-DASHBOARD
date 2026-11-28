@@ -139,8 +139,11 @@ export function EvaluadorIA() {
               <option value="Industrial">Sector Industrial</option>
               <option value="Comercial">Sector Comercial</option>
             </select>
-            <button className="btn sm" onClick={exportarCsv}>
+            <button type="button" className="btn sm" onClick={exportarCsv}>
               Exportar CSV
+            </button>
+            <button type="button" className="btn sm" onClick={() => window.print()}>
+              Imprimir vista
             </button>
             {puedeGuardar && (
               <button className="btn sm pri" disabled={!sucio || mut.guardarEvaluador.isPending} onClick={guardar}>

@@ -12,6 +12,7 @@ import { unzipSync } from 'fflate';
 import { fecha, formatoIndicador, REFERENCIA, type Tablero } from '@tecnificate/engine';
 import { invalido } from '../errores.js';
 import type { MedicionGuardada } from '../repos/edicion.js';
+import { cargarLogoAstronauta } from '../reportes/logo.js';
 
 /* exceljs es un módulo CommonJS: se carga con require para conservar sus tipos */
 const ExcelJS = createRequire(import.meta.url)('exceljs') as typeof import('exceljs');
@@ -21,9 +22,19 @@ export const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsh
 /** Límites contra archivos maliciosos: un .xlsx es un zip y podría inflarse a gigas. */
 export const LIMITES = { descomprimido: 40 * 1024 * 1024, archivos: 300, filas: 5000 };
 
-const TINTA = 'FF14213A';
-const FONDO_ENCABEZADO = 'FFE3EAFC';
-const GRIS = 'FF55617A';
+const MARINO = 'FF0B1524';
+const AZUL = 'FF2563EB';
+const TINTA = 'FF0F172A';
+const BLANCO = 'FFFFFFFF';
+const CEBRA = 'FFF8FAFC';
+const BORDE = 'FFCBD5E1';
+const GRIS = 'FF475569';
+const BORDE_SUAVE = {
+  top: { style: 'thin' as const, color: { argb: BORDE } },
+  bottom: { style: 'thin' as const, color: { argb: BORDE } },
+  left: { style: 'thin' as const, color: { argb: BORDE } },
+  right: { style: 'thin' as const, color: { argb: BORDE } },
+};
 
 const normalizar = (s: string) =>
   s
@@ -39,57 +50,154 @@ export async function crearPlantilla(o: { nombre: string; revision: number; tabl
   const t = o.tablero;
   const H = t.meta.horizonte;
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Tablero de gobierno de TI · TECNIFICATE S.A.S.';
+  wb.creator = 'TECNIFICATE S.A.S. · Consola Ejecutiva CIO';
+  wb.company = 'TECNIFICATE S.A.S. (NIT 901.345.782-4)';
   wb.created = new Date();
   const medibles = t.indicadores.filter((k) => k.calculo !== 'bc');
+  const logo = cargarLogoAstronauta();
 
   const encabezado = (ws: import('exceljs').Worksheet) => {
     const fila = ws.getRow(1);
-    fila.font = { bold: true, color: { argb: TINTA } };
-    fila.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FONDO_ENCABEZADO } };
+    fila.font = { bold: true, size: 10, color: { argb: BLANCO } };
+    fila.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MARINO } };
     fila.alignment = { vertical: 'middle' };
-    fila.height = 20;
+    fila.height = 24;
+    fila.eachCell((cell) => {
+      cell.border = { bottom: { style: 'medium', color: { argb: AZUL } } };
+    });
     ws.views = [{ state: 'frozen', ySplit: 1 }];
+    ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
   };
 
-  /* Instrucciones */
-  const ins = wb.addWorksheet('Instrucciones', { properties: { tabColor: { argb: 'FF1F4FD1' } } });
-  ins.getColumn(1).width = 110;
-  const lineas: [string, boolean?][] = [
-    ['Plantilla de mediciones y avances', true],
-    [`Tablero: ${o.nombre} (revisión ${o.revision}). Generada el ${o.generado}.`],
-    [''],
-    ['Cómo se usa', true],
-    ['1. En la hoja Mediciones, agregue una fila por cada valor medido: indicador, mes del plan, valor y, si quiere, una nota que diga de dónde sale el dato.'],
-    [`2. El mes va de 0 a ${H}: el mes 0 es ${fecha(t.meta.inicio, 0, true)} y cada mes siguiente suma uno. Los decimales pueden ir con punto o con coma.`],
-    ['3. Si ya hay una medición del mismo indicador en el mismo mes, la fila la reemplaza. Las filas que deje igual no cambian nada.'],
-    ['4. En la hoja Acciones, escriba el avance real (de 0 a 100) de las acciones que quiera actualizar. Una celda vacía deja el avance como está.'],
-    ['5. Guarde el archivo y súbalo en la vista Datos del tablero. Antes de guardar, la aplicación muestra qué va a cambiar y qué filas tienen errores.'],
-    [''],
-    ['Qué no se hace desde aquí', true],
-    ['Borrar mediciones, cambiar metas, fechas o responsables: eso se hace en la aplicación, según el rol de cada persona.'],
-    ['Las columnas grises de la hoja Acciones son de consulta: si se cambian, la importación avisa y no las tiene en cuenta.'],
-    [''],
-    ['Todo lo que se importe queda en el historial del tablero con el nombre de quien subió el archivo.'],
+  /* Instrucciones (portada corporativa con logotipo oficial) */
+  const ins = wb.addWorksheet('Instrucciones', { properties: { tabColor: { argb: MARINO } } });
+  ins.views = [{ showGridLines: false }];
+  ins.pageSetup = { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+  ins.getColumn(1).width = 11;
+  ins.getColumn(2).width = 28;
+  ins.getColumn(3).width = 66;
+  ins.getColumn(4).width = 18;
+
+  for (const r of [1, 2, 3]) {
+    ins.getRow(r).height = r === 2 ? 22 : 20;
+    for (let c = 1; c <= 4; c++) {
+      const cell = ins.getCell(r, c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MARINO } };
+      if (r === 3) cell.border = { bottom: { style: 'thick', color: { argb: AZUL } } };
+    }
+  }
+  ins.mergeCells('B1:D1');
+  ins.getCell('B1').value = 'TECNIFÍCATE S.A.S. · GOBIERNO DE TI, DATOS E IA';
+  ins.getCell('B1').font = { bold: true, size: 9, color: { argb: 'FF93C5FD' } };
+  ins.getCell('B1').alignment = { vertical: 'bottom' };
+
+  ins.mergeCells('B2:D2');
+  ins.getCell('B2').value = 'Plantilla oficial de mediciones BSC y avances del plan de acción';
+  ins.getCell('B2').font = { bold: true, size: 15, color: { argb: BLANCO } };
+  ins.getCell('B2').alignment = { vertical: 'middle' };
+
+  ins.mergeCells('B3:D3');
+  ins.getCell('B3').value = 'Technology for all · NIT 901.345.782-4 · ISO/IEC 38500 · Balanced Scorecard';
+  ins.getCell('B3').font = { size: 9, color: { argb: 'FF94A3B8' } };
+  ins.getCell('B3').alignment = { vertical: 'top' };
+
+  if (logo) {
+    const imgId = wb.addImage({ buffer: logo as never, extension: 'png' });
+    ins.addImage(imgId, {
+      tl: { col: 0.2, row: 0.2 },
+      ext: { width: 52, height: 52 },
+    });
+  }
+
+  const metaFilas: [string, string][] = [
+    ['Tablero de referencia', `${o.nombre} (revisión ${o.revision})`],
+    ['Fecha de generación', o.generado],
+    ['Horizonte configurado', `Mes 0 (${fecha(t.meta.inicio, 0, true)}) a Mes ${H}`],
+    ['Trazabilidad', 'Cada importación validada se registra en el historial inmutable con su autor y rol.'],
   ];
-  lineas.forEach(([texto, titulo], i) => {
-    const c = ins.getCell(i + 1, 1);
-    c.value = texto;
-    c.alignment = { wrapText: true, vertical: 'top' };
-    if (titulo) c.font = { bold: true, size: i === 0 ? 16 : 12, color: { argb: TINTA } };
+  ins.getRow(4).height = 10;
+  metaFilas.forEach(([clave, valor], idx) => {
+    const filaIdx = 5 + idx;
+    ins.getRow(filaIdx).height = 20;
+    const cClave = ins.getCell(filaIdx, 1);
+    ins.mergeCells(filaIdx, 1, filaIdx, 2);
+    cClave.value = clave;
+    cClave.font = { bold: true, size: 9.5, color: { argb: GRIS } };
+    cClave.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CEBRA } };
+    cClave.border = BORDE_SUAVE;
+    cClave.alignment = { vertical: 'middle' };
+
+    ins.mergeCells(filaIdx, 3, filaIdx, 4);
+    const cVal = ins.getCell(filaIdx, 3);
+    cVal.value = valor;
+    cVal.font = { size: 9.5, color: { argb: TINTA } };
+    cVal.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BLANCO } };
+    cVal.border = BORDE_SUAVE;
+    cVal.alignment = { vertical: 'middle' };
+    ins.getCell(filaIdx, 2).border = BORDE_SUAVE;
+    ins.getCell(filaIdx, 4).border = BORDE_SUAVE;
   });
 
+  ins.getRow(9).height = 12;
+  ins.mergeCells('A10:D10');
+  ins.getCell('A10').value = 'INSTRUCCIONES DE DILIGENCIAMIENTO';
+  ins.getCell('A10').font = { bold: true, size: 11, color: { argb: MARINO } };
+  ins.getRow(10).height = 22;
+
+  const pasos: [string, string][] = [
+    ['Paso 1', 'En la hoja «Mediciones», agregue o actualice una fila por medición: seleccione el indicador en la columna A, escriba el mes en B, el valor numérico en C y una nota de sustento en D.'],
+    ['Paso 2', `El mes válido va de 0 a ${H} (mes 0 = ${fecha(t.meta.inicio, 0, true)}). Los valores decimales aceptan punto o coma.`],
+    ['Paso 3', 'Si ya existe una medición para el mismo indicador y mes, el sistema la actualiza; las filas sin cambios se conservan intactas.'],
+    ['Paso 4', 'En la hoja «Acciones», diligencie únicamente la columna «Avance real (%)» (de 0 a 100). Las celdas vacías mantienen el avance actual.'],
+    ['Paso 5', 'Guarde el libro (.xlsx) y súbalo en Datos y método → «Subir el Excel lleno…». Verá una vista previa exacta antes de confirmar en PostgreSQL.'],
+  ];
+  pasos.forEach(([etiqueta, detalle], idx) => {
+    const filaIdx = 11 + idx;
+    ins.getRow(filaIdx).height = 28;
+    const c1 = ins.getCell(filaIdx, 1);
+    c1.value = etiqueta;
+    c1.font = { bold: true, size: 9.5, color: { argb: AZUL } };
+    c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? CEBRA : BLANCO } };
+    c1.border = BORDE_SUAVE;
+    c1.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    ins.mergeCells(filaIdx, 2, filaIdx, 4);
+    const c2 = ins.getCell(filaIdx, 2);
+    c2.value = detalle;
+    c2.font = { size: 9.5, color: { argb: TINTA } };
+    c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 0 ? CEBRA : BLANCO } };
+    c2.alignment = { wrapText: true, vertical: 'middle' };
+    for (let c = 2; c <= 4; c++) ins.getCell(filaIdx, c).border = BORDE_SUAVE;
+  });
+
+  ins.getRow(16).height = 10;
+  ins.mergeCells('A17:D17');
+  ins.getRow(17).height = 34;
+  ins.getCell('A17').value =
+    'Control de integridad: las columnas grises de la hoja «Acciones» son informativas (fechas y fase se gobiernan desde la plataforma por rol). Cualquier fila con error bloquea la carga completa para proteger la consistencia del tablero.';
+  ins.getCell('A17').font = { bold: true, size: 9, color: { argb: 'FF92400E' } };
+  for (let c = 1; c <= 4; c++) {
+    const cell = ins.getCell(17, c);
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+    cell.border = BORDE_SUAVE;
+  }
+  ins.getCell('A17').alignment = { wrapText: true, vertical: 'middle' };
+
   /* Mediciones */
-  const med = wb.addWorksheet('Mediciones', { properties: { tabColor: { argb: 'FF0B7A4B' } } });
+  const med = wb.addWorksheet('Mediciones', { properties: { tabColor: { argb: 'FF0F766E' } } });
   med.columns = [
-    { header: 'Indicador', key: 'indicador', width: 12 },
-    { header: 'Mes', key: 'mes', width: 8 },
-    { header: 'Valor', key: 'valor', width: 12 },
-    { header: 'Nota', key: 'nota', width: 60 },
+    { header: 'Indicador', key: 'indicador', width: 14 },
+    { header: 'Mes', key: 'mes', width: 10 },
+    { header: 'Valor', key: 'valor', width: 14 },
+    { header: 'Nota', key: 'nota', width: 64 },
   ];
   encabezado(med);
   for (const m of [...o.mediciones].sort((a, b) => a.indicadorId.localeCompare(b.indicadorId) || a.mes - b.mes)) {
-    med.addRow({ indicador: m.indicadorId, mes: m.mes, valor: m.valor, nota: m.nota });
+    const row = med.addRow({ indicador: m.indicadorId, mes: m.mes, valor: m.valor, nota: m.nota });
+    row.eachCell((cell) => {
+      cell.border = BORDE_SUAVE;
+      if (row.number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CEBRA } };
+    });
   }
   const ultimaFila = Math.max(500, med.rowCount + 300);
   for (let f = 2; f <= ultimaFila; f++) {
@@ -106,37 +214,50 @@ export async function crearPlantilla(o: { nombre: string; revision: number; tabl
   }
 
   /* Acciones */
-  const acc = wb.addWorksheet('Acciones', { properties: { tabColor: { argb: 'FF8F5503' } } });
+  const acc = wb.addWorksheet('Acciones', { properties: { tabColor: { argb: 'FFB45309' } } });
   acc.columns = [
-    { header: 'Código', key: 'codigo', width: 9 },
-    { header: 'Acción', key: 'nombre', width: 58 },
-    { header: 'Fase', key: 'fase', width: 7 },
-    { header: 'Inicio (mes)', key: 'inicio', width: 12 },
-    { header: 'Fin (mes)', key: 'fin', width: 10 },
-    { header: 'Avance real (%)', key: 'avance', width: 16 },
+    { header: 'Código', key: 'codigo', width: 11 },
+    { header: 'Acción', key: 'nombre', width: 60 },
+    { header: 'Fase', key: 'fase', width: 8 },
+    { header: 'Inicio (mes)', key: 'inicio', width: 14 },
+    { header: 'Fin (mes)', key: 'fin', width: 12 },
+    { header: 'Avance real (%)', key: 'avance', width: 18 },
   ];
   encabezado(acc);
   t.acciones.forEach((a, i) => {
     const fila = acc.addRow({ codigo: a.id, nombre: a.nombre, fase: a.fase, inicio: a.inicio, fin: a.fin, avance: a.avanceReal ?? undefined });
     for (const col of [2, 3, 4, 5]) fila.getCell(col).font = { color: { argb: GRIS } };
+    fila.getCell(1).font = { bold: true, color: { argb: MARINO } };
+    fila.getCell(6).font = { bold: true, color: { argb: AZUL } };
+    fila.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      if (colNumber <= 6) {
+        cell.border = BORDE_SUAVE;
+        if (i % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CEBRA } };
+      }
+    });
     acc.getCell(`F${i + 2}`).dataValidation = { type: 'decimal', operator: 'between', allowBlank: true, formulae: [0, 100], showErrorMessage: true, errorTitle: 'Avance', error: 'El avance va de 0 a 100.' };
   });
 
   /* Indicadores (referencia para la lista desplegable) */
-  const ind = wb.addWorksheet('Indicadores', { properties: { tabColor: { argb: 'FF55617A' } } });
+  const ind = wb.addWorksheet('Indicadores', { properties: { tabColor: { argb: GRIS } } });
   ind.columns = [
-    { header: 'Código', key: 'codigo', width: 9 },
+    { header: 'Código', key: 'codigo', width: 11 },
     { header: 'Perspectiva', key: 'perspectiva', width: 24 },
     { header: 'Objetivo', key: 'objetivo', width: 46 },
     { header: 'Indicador', key: 'indicador', width: 46 },
-    { header: 'Unidad', key: 'unidad', width: 10 },
-    { header: 'Línea base', key: 'base', width: 12 },
-    { header: 'Meta', key: 'meta', width: 12 },
+    { header: 'Unidad', key: 'unidad', width: 11 },
+    { header: 'Línea base', key: 'base', width: 14 },
+    { header: 'Meta', key: 'meta', width: 14 },
   ];
   encabezado(ind);
-  for (const k of medibles) {
-    ind.addRow({ codigo: k.id, perspectiva: REFERENCIA.perspectivas[k.perspectiva], objetivo: k.objetivo, indicador: k.indicador, unidad: k.unidad, base: formatoIndicador(k, k.lineaBase), meta: formatoIndicador(k, k.meta) });
-  }
+  medibles.forEach((k, i) => {
+    const row = ind.addRow({ codigo: k.id, perspectiva: REFERENCIA.perspectivas[k.perspectiva], objetivo: k.objetivo, indicador: k.indicador, unidad: k.unidad, base: formatoIndicador(k, k.lineaBase), meta: formatoIndicador(k, k.meta) });
+    row.getCell(1).font = { bold: true, color: { argb: MARINO } };
+    row.eachCell((cell) => {
+      cell.border = BORDE_SUAVE;
+      if (i % 2 === 1) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CEBRA } };
+    });
+  });
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 

@@ -6,6 +6,7 @@ import { paramTablero } from '../esquemas/comunes.js';
 import { z } from '../esquemas/zod.js';
 import { invalido } from '../errores.js';
 import { obtenerEscenario, paraMotor } from '../repos/escenarios.js';
+import { obtenerEstadoCompletoSgia, verificarCadenaBitacora } from '../repos/sgia.js';
 import { leerTablero } from '../repos/tableros.js';
 import { modeloInforme } from '../reportes/modelo.js';
 import { dibujarInforme } from '../reportes/pdf.js';
@@ -70,7 +71,11 @@ export function rutasReportes(app: App): void {
         proyectos: { ...base.proyectos, ...Object.fromEntries((q.sinProyectos ?? []).map((p) => [p, false])) },
       };
       const tableroCalculo = q.exigencia == null ? tablero : { ...tablero, parametros: { ...tablero.parametros, exigenciaMetas: q.exigencia } };
-      const historial = await listarHistorial(app.db, { tableroId: info.id, tipo: 'cambio', limite: 12 });
+      const [historial, sgia, cadenaSgia] = await Promise.all([
+        listarHistorial(app.db, { tableroId: info.id, tipo: 'cambio', limite: 12 }),
+        obtenerEstadoCompletoSgia(app.db),
+        verificarCadenaBitacora(app.db),
+      ]);
       const usuario = req.sesion!.usuario;
       const modelo = modeloInforme({
         info,
@@ -84,6 +89,8 @@ export function rutasReportes(app: App): void {
         ahora: app.ahora(),
         autor: { nombre: usuario.nombre, rol: usuario.rol },
         historial: historial.entradas,
+        sgia,
+        cadenaSgia,
       });
       const pdf = await dibujarInforme(modelo);
       return reply

@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { calcular, conteo, nf, nuevoEscenario } from '@tecnificate/engine';
+import { obtenerEstadoCompletoSgia, verificarCadenaBitacora } from '../src/repos/sgia.js';
 import { modeloInforme } from '../src/reportes/modelo.js';
 import { dibujarInforme } from '../src/reportes/pdf.js';
 import { AHORA, casoFijo, entorno, type Entorno } from './ayuda.js';
@@ -103,5 +104,28 @@ describe('Ruta del informe', () => {
     await pdf('?mes=3');
     const despues = await E.pedir('GET', `${ruta}/historial`);
     assert.equal(despues.cuerpo.entradas.length, antes.cuerpo.entradas.length);
+  });
+
+  it('incrusta el logotipo oficial PNG y consolida el Evaluador IA OCDE y la operación SGIA', async () => {
+    const [sgia, cadenaSgia] = await Promise.all([obtenerEstadoCompletoSgia(E.db), verificarCadenaBitacora(E.db)]);
+    const m = modeloInforme({
+      info,
+      tablero: casoFijo(),
+      escenario: nuevoEscenario('plan'),
+      simulado: false,
+      mes: 0,
+      ciclo: 1,
+      ahora: AHORA,
+      autor: { nombre: 'CIO Demo', rol: 'cio' },
+      historial: [],
+      sgia,
+      cadenaSgia,
+    });
+    assert.ok(m.sgia);
+    assert.equal(m.sgia.sistemas.length, 4);
+    assert.equal(m.sgia.cadena.valida, true);
+    const buf = await dibujarInforme(m, { comprimir: false });
+    assert.match(buf.toString('latin1'), /\/Subtype \/Image/);
+    assert.ok(paginas(buf) >= 7, `Esperaba al menos 7 páginas con módulos SGIA y tuvo ${paginas(buf)}`);
   });
 });
