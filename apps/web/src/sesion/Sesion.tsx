@@ -34,9 +34,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     cuandoSePierdaLaSesion(() => {
+      const habiaSesion = !!qc.getQueryData(['yo']);
       guardarTokenSesion(null);
-      if (!qc.getQueryData(['yo'])) return;
-      setMotivo('Su sesión venció o se cerró. Inicie sesión de nuevo.');
+      if (habiaSesion) setMotivo('Su sesión venció o se cerró. Inicie sesión de nuevo.');
       qc.setQueryData(['yo'], null);
       qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'yo' && q.queryKey[0] !== 'salud' });
     });
@@ -55,6 +55,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const salir = useCallback(async () => {
+    await qc.cancelQueries();
     try {
       await api.delete('/auth/sesion', { sinAvisar401: true });
     } catch (e) {
@@ -62,8 +63,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     }
     guardarTokenSesion(null);
     setMotivo(null);
-    qc.clear();
     qc.setQueryData(['yo'], null);
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'yo' && q.queryKey[0] !== 'salud' });
   }, [qc]);
 
   const yo = consulta.data ?? null;

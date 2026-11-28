@@ -3,6 +3,7 @@
  * y Operación SGIA en tiempo real.
  */
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { ErrorApi } from './api/cliente';
 import { useTableros } from './api/consultas';
 import { Cargando } from './componentes/ui';
 import { MarcoSimple, MarcoTablero, PantallaError } from './marco/Marco';
@@ -29,6 +30,7 @@ function RequiereSesion() {
   const { yo, cargando, error } = useSesion();
   const donde = useLocation();
   if (cargando) return <Cargando texto="Revisando la sesión…" />;
+  if (error instanceof ErrorApi && error.estado === 401) return <Navigate to="/entrar" replace />;
   if (error && !yo) return <PantallaError titulo="No se pudo conectar con la API" detalle={error.message} />;
   if (!yo) return <Navigate to="/entrar" replace state={{ volver: donde.pathname + donde.search }} />;
   if (yo.usuario.debeCambiarClave) return <CambiarClave forzado />;
@@ -36,9 +38,11 @@ function RequiereSesion() {
 }
 
 function Inicio() {
-  const { puede } = useSesion();
-  const q = useTableros();
+  const { yo, puede } = useSesion();
+  const q = useTableros(!!yo);
+  if (!yo) return <Navigate to="/entrar" replace />;
   if (q.isPending) return <Cargando />;
+  if (q.error instanceof ErrorApi && q.error.estado === 401) return <Navigate to="/entrar" replace />;
   if (q.error) return <PantallaError titulo="No se pudieron cargar los tableros" detalle={q.error.message} />;
   const ultimo = ultimoTablero();
   const id = q.data.find((t) => t.id === ultimo)?.id ?? q.data[0]?.id;

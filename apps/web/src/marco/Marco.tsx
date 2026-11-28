@@ -218,7 +218,8 @@ function BotonInforme() {
 }
 
 function SelectorTablero({ actual }: { actual: string }) {
-  const q = useTableros();
+  const { yo } = useSesion();
+  const q = useTableros(!!yo);
   const navegar = useNavigate();
   const { pathname, search } = useLocation();
   if (!q.data || q.data.length < 2) return null;
@@ -331,12 +332,13 @@ const horaReloj = (d: Date | null) =>
 /** Marco de un tablero: barra lateral corporativa, SSE en vivo, riel de tiempo y simulador. */
 export function MarcoTablero() {
   const { tableroId } = useParams();
-  const q = useTablero(tableroId);
-  const esc = useEscenarios(tableroId);
-  const sgia = useEstadoSgia(!!q.data);
+  const { yo } = useSesion();
+  const q = useTablero(yo ? tableroId : undefined);
+  const esc = useEscenarios(yo ? tableroId : undefined);
+  const sgia = useEstadoSgia(!!yo && !!q.data);
   const salud = useSalud();
-  const { estado: sseTablero, ultimoPulso: pulsoTablero } = useEventosTablero(tableroId);
-  const { estado: sseSgia, ultimoPulso: pulsoSgia } = useEventosSgia(!!q.data);
+  const { estado: sseTablero, ultimoPulso: pulsoTablero } = useEventosTablero(yo ? tableroId : undefined);
+  const { estado: sseSgia, ultimoPulso: pulsoSgia } = useEventosSgia(!!yo && !!q.data);
   const sseEstado = sseTablero === 'en_vivo' || sseSgia === 'en_vivo' ? 'en_vivo' : sseTablero;
   const ultimoPulso = pulsoSgia && (!pulsoTablero || pulsoSgia > pulsoTablero) ? pulsoSgia : pulsoTablero;
   const pendientesSgia = sgia.data ? sgia.data.decisiones.filter((d) => d.estado === 'pendiente').length : 0;

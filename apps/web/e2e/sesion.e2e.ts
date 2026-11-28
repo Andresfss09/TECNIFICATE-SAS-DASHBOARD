@@ -39,6 +39,9 @@ describe('Sesión en la interfaz', () => {
     assert.equal(await p.getByRole('menuitem', { name: 'Usuarios y roles' }).count(), 0, 'el analista no administra usuarios');
     await p.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
     await p.waitForURL('**/entrar');
+    await p.getByRole('heading', { name: 'Iniciar sesión' }).waitFor();
+    await p.waitForTimeout(300);
+    assert.match(p.url(), /\/entrar$/);
     await p.goto('/');
     await p.waitForURL('**/entrar');
   });
