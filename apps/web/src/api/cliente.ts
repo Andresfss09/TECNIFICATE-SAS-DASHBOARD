@@ -6,7 +6,10 @@
  *   el tablero, la API responde 412 y la interfaz recarga antes de seguir.
  * - Todos los errores llegan como `ErrorApi`, con el código y el mensaje de la API.
  */
-export const ORIGEN_API = ((import.meta.env?.VITE_API_URL as string | undefined) ?? '').replace(/\/$/, '');
+export const ORIGEN_API = ((import.meta.env?.VITE_API_URL as string | undefined) ?? '')
+  .trim()
+  .replace(/\/api\/v1\/?$/i, '')
+  .replace(/\/$/, '');
 export const BASE = `${ORIGEN_API}/api/v1`;
 const CLAVE_TOKEN = 'tecnificate.cio.token';
 

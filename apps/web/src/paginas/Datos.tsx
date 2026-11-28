@@ -3,7 +3,8 @@ import { csvIndicadores, formatoIndicador, type Lente, type Parametros } from '@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { api, BASE } from '../api/cliente';
+import { descargarConToken } from '../api/archivos';
+import { api, BASE, ORIGEN_API } from '../api/cliente';
 import { useEditar, useMediciones } from '../api/consultas';
 import type { TableroCompleto } from '../api/tipos';
 import { useAvisos } from '../componentes/Avisos';
@@ -213,10 +214,28 @@ function ExportarImportar() {
   return (
     <Tarjeta ancho={12} titulo="Respaldo del tablero" pista="El respaldo en JSON se puede volver a importar aquí (como tablero nuevo o reemplazando este) o abrir en el tablero HTML original.">
       <div className="ctl">
-        <a className="btn" href={`${BASE}/tableros/${id}/exportar?formato=motor`} download>
+        <a
+          className="btn"
+          href={`${BASE}/tableros/${id}/exportar?formato=motor`}
+          download
+          onClick={(e) => {
+            if (!ORIGEN_API) return;
+            e.preventDefault();
+            void descargarConToken(`${BASE}/tableros/${id}/exportar?formato=motor`, `respaldo-${id.slice(0, 8)}.json`).catch((err: Error) => avisar(err.message, 'error'));
+          }}
+        >
           Descargar respaldo (JSON)
         </a>
-        <a className="btn" href={`${BASE}/tableros/${id}/exportar?formato=html`} download>
+        <a
+          className="btn"
+          href={`${BASE}/tableros/${id}/exportar?formato=html`}
+          download
+          onClick={(e) => {
+            if (!ORIGEN_API) return;
+            e.preventDefault();
+            void descargarConToken(`${BASE}/tableros/${id}/exportar?formato=html`, `respaldo-html-${id.slice(0, 8)}.json`).catch((err: Error) => avisar(err.message, 'error'));
+          }}
+        >
           Descargar para el tablero HTML
         </a>
         <button className="btn" onClick={() => descargar(`indicadores-${id.slice(0, 8)}.csv`, csvIndicadores(c.tablero, c.R, c.ciclo), 'text/csv;charset=utf-8')}>

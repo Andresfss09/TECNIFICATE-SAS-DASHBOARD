@@ -44,11 +44,27 @@ export interface OpcionesPostgres {
   alPerderConexion?: (e: Error) => void;
 }
 
+function configuracionSslPostgres(url: string): { rejectUnauthorized: false } | undefined {
+  if (process.env.PGSSLMODE === 'disable') return undefined;
+  if (process.env.DATABASE_SSL === 'true' || process.env.PGSSLMODE === 'require') return { rejectUnauthorized: false };
+  try {
+    const u = new URL(url);
+    const sslmode = u.searchParams.get('sslmode');
+    if (sslmode === 'disable') return undefined;
+    if (sslmode === 'require' || sslmode === 'verify-ca' || sslmode === 'verify-full') return { rejectUnauthorized: false };
+    if (/\.(render\.com|neon\.tech|supabase\.co|railway\.app)$/i.test(u.hostname)) return { rejectUnauthorized: false };
+  } catch {
+    /* conservar defecto de pg */
+  }
+  return undefined;
+}
+
 /**
  * Conecta a un servidor PostgreSQL.
  */
 export function crearDbPostgres(url: string, opciones: OpcionesPostgres = {}): Db {
-  const pool = new pg.Pool({ connectionString: url, max: opciones.max ?? 10 });
+  const ssl = configuracionSslPostgres(url);
+  const pool = new pg.Pool({ connectionString: url, max: opciones.max ?? 10, ...(ssl ? { ssl } : {}) });
   /* Si PostgreSQL cierra una conexión (se reinicia, un administrador la termina, se cae
      la red), node-postgres emite el evento 'error', y un evento 'error' que nadie
      escucha detiene el proceso entero. Aquí solo se avisa: el pool descarta la conexión
